@@ -86,7 +86,7 @@ namespace Desktop.Services
             }
 
             _clients.Clear();
-            _observableClients.Clear();
+            Application.Current.Dispatcher.Invoke(_observableClients.Clear);
 
             cts?.Dispose();
         }
@@ -97,9 +97,9 @@ namespace Desktop.Services
 
             while (await timer.WaitForNextTickAsync(ct).ConfigureAwait(false))
             {
-                foreach (var client in _clients.Values)
+                foreach (var client in _clients)
                 {
-                    client.ReportController();
+                    client.Value.ReportController();
                 }
             }
         }
