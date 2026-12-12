@@ -5,6 +5,7 @@ using Desktop.ViewModels.Pages;
 using Desktop.ViewModels.Windows;
 using Desktop.Views.Pages;
 using Desktop.Views.Windows;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -34,30 +35,36 @@ namespace Desktop
             {
                 services.AddNavigationViewPageProvider();
 
-                // Zero: Messaging.
+                // Messaging.
                 services.AddSingleton<IMessenger>(WeakReferenceMessenger.Default);
 
-                // First layer: Service settings.
+                // Database.
+                services.AddDbContextFactory<DbContext>(options =>
+                    options.UseSqlite("Data Source=ctrlctrl.db")
+                );
+                services.AddHostedService<StoreService>();
+
+                // Service settings.
                 services.AddSingleton(
                     provider => ServiceSettings.Load(provider.GetRequiredService<IMessenger>())
                 );
                 services.AddSingleton<ServicesActivation>();
 
-                // Second layer: Network change handler + Windows API hook.
+                // Network change handler + Windows API hook.
                 services.AddSingleton<LocalIpService>();
                 services.AddHostedService(
                     provider => provider.GetRequiredService<LocalIpService>()
                 );
                 services.AddHostedService<ProcessEventService>();
 
-                // Third layer: Controller + Clients store.
+                // Controller + Clients store.
                 services.AddSingleton<ViGEmClient>();
                 services.AddSingleton<ClientsCentral>();
                 services.AddHostedService(
                     provider => provider.GetRequiredService<ClientsCentral>()
                 );
 
-                // Forth layer: Network services.
+                // Network services.
                 services.AddHostedService<TcpGatewayService>();
                 services.AddHostedService<UdpJoystickService>();
                 services.AddHostedService<BeaconService>();
