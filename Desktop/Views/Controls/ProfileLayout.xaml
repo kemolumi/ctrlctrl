@@ -18,11 +18,29 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Menu Grid.Row="0">
-            <MenuItem Header="File" />
-            <MenuItem Header="Edit" />
-            <ui:MenuItem Icon="{ui:SymbolIcon Symbol=Fluent24, FontSize=20}" />
-        </Menu>
+        <ContentControl>
+            <ContentControl.Style>
+                <Style TargetType="ContentControl">
+                    <Setter Property="Content" Value="{x:Null}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsEditorMode, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                            <Setter Property="ContentTemplate">
+                                <Setter.Value>
+                                    <DataTemplate>
+                                        <Menu Grid.Row="0">
+                                            <MenuItem Header="File" />
+                                            <MenuItem Header="Edit" />
+                                            <ui:MenuItem Icon="{ui:SymbolIcon Symbol=Fluent24, FontSize=20}" />
+                                        </Menu>
+                                    </DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Setter Property="Content" Value="{Binding}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ContentControl.Style>
+        </ContentControl>
 
         <Viewbox
             Grid.Row="1"

@@ -3,6 +3,9 @@ using System.Windows.Controls;
 
 namespace Desktop.Views.Controls
 {
+    
+    [DependencyProperty<bool>("IsEditorMode", DefaultValue = true)]
+
     [DependencyProperty<double>("RatioWidth", DefaultValue = 19.5)]
     [DependencyProperty<double>("RatioHeight", DefaultValue = 9)]
     [DependencyProperty<double>("ProjectedHeight", DefaultValue = 0, IsReadOnly = true)]
