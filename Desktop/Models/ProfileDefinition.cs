@@ -1,0 +1,35 @@
+﻿using Microsoft.VisualBasic.ApplicationServices;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Text;
+using System.Text.Json;
+
+namespace Desktop.Models
+{
+    public partial class ProfileDefinition(string profileName, double aspectWidth, double aspectHeight) : ObservableObject
+    {
+        [ObservableProperty]
+        public partial Guid ProfileId { get; private set; } = Guid.NewGuid();
+
+        [ObservableProperty]
+        public partial string ProfileName { get; set; } = profileName;
+
+        [ObservableProperty]
+        public partial List<string> ActiveExecutables { get; set; } = [];
+
+        [ObservableProperty]
+        public partial double AspectWidth { get; set; } = aspectWidth;
+
+        [ObservableProperty]
+        public partial double AspectHeight { get; set; } = aspectHeight;
+
+        public readonly ObservableCollection<ButtonDefinition> Buttons = [];
+
+        public readonly ObservableCollection<ButtonDefinition> Triggers = [];
+
+        public readonly ObservableCollection<ButtonDefinition> Joysticks = [];
+
+        public string ExportJson() => JsonSerializer.Serialize(this);
+    }
+}
