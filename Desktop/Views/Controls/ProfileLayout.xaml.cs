@@ -3,10 +3,16 @@ using System.Windows.Controls;
 
 namespace Desktop.Views.Controls
 {
-    [DependencyProperty<double>("ProfileHeight", DefaultValue = 0)]
-    [DependencyProperty<double>("ProfileWidth", DefaultValue = 0)]
+    [DependencyProperty<double>("RatioWidth", DefaultValue = 19.5)]
+    [DependencyProperty<double>("RatioHeight", DefaultValue = 9)]
+    [DependencyProperty<double>("ProjectedHeight", DefaultValue = 0, IsReadOnly = true)]
+    [DependencyProperty<double>("ProjectedWidth", DefaultValue = 0, IsReadOnly = true)]
+
     [DependencyProperty<double>("BorderThickness", DefaultValue = 0)]
     [DependencyProperty<double>("CornerRadius", DefaultValue = 0)]
+    [DependencyProperty<double>("ProjectedBorderThickness", DefaultValue = 0, IsReadOnly = true)]
+    [DependencyProperty<double>("ProjectedCornerRadius", DefaultValue = 0, IsReadOnly = true)]
+
     public partial class ProfileLayout : UserControl
     {
         public ProfileLayout()
@@ -17,13 +23,21 @@ namespace Desktop.Views.Controls
         [RelayCommand]
         public void OnControlLoaded()
         {
-            double ratioWidth = 19.5;
-            double ratioHeight = 9;
-
-            ProfileWidth = ratioWidth * 100.0;
-            ProfileHeight = ratioHeight * 100.0;
-
+            RatioSync();
             BorderSync();
+        }
+
+        partial void OnRatioWidthChanged() => RatioSync();
+        partial void OnRatioHeightChanged() => RatioSync();
+
+        partial void OnBorderThicknessChanged() => BorderSync();
+        partial void OnCornerRadiusChanged() => BorderSync();
+
+        [RelayCommand]
+        public void RatioSync()
+        {
+            ProjectedWidth = RatioWidth * 100.0;
+            ProjectedHeight = RatioHeight * 100.0;
         }
 
         [RelayCommand]
@@ -32,12 +46,12 @@ namespace Desktop.Views.Controls
             if (ActualHeight <= 0)
                 return;
 
-            double heightDifference = ActualHeight > ProfileHeight
-                ? ActualHeight / ProfileHeight
-                : ProfileHeight / ActualHeight;
+            double heightDifference = ActualHeight > ProjectedHeight
+                ? ActualHeight / ProjectedHeight
+                : ProjectedHeight / ActualHeight;
 
-            BorderThickness = heightDifference * 2;
-            CornerRadius = heightDifference * 12;
+            ProjectedBorderThickness = heightDifference * BorderThickness;
+            ProjectedCornerRadius = heightDifference * CornerRadius;
 
         }
     }

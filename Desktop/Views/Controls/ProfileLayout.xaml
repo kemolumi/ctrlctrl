@@ -8,18 +8,10 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:res="clr-namespace:Desktop.Resources"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-    x:Name="profileLayout"
     d:DataContext="{d:DesignInstance local:ProfileLayout,
                                      IsDesignTimeCreatable=False}"
     mc:Ignorable="d">
-    <i:Interaction.Triggers>
-        <i:EventTrigger EventName="Loaded">
-            <i:InvokeCommandAction Command="{Binding ControlLoadedCommand, ElementName=profileLayout}" />
-        </i:EventTrigger>
-        <i:EventTrigger EventName="SizeChanged">
-            <i:InvokeCommandAction Command="{Binding BorderSyncCommand, ElementName=profileLayout}" PassEventArgsToCommand="True" />
-        </i:EventTrigger>
-    </i:Interaction.Triggers>
+
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -36,13 +28,22 @@
             Grid.Row="1"
             Stretch="Uniform"
             StretchDirection="Both">
+            <i:Interaction.Triggers>
+                <i:EventTrigger EventName="Loaded">
+                    <i:InvokeCommandAction Command="{Binding ControlLoadedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                </i:EventTrigger>
+                <i:EventTrigger EventName="SizeChanged">
+                    <i:InvokeCommandAction Command="{Binding BorderSyncCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" PassEventArgsToCommand="True" />
+                </i:EventTrigger>
+            </i:Interaction.Triggers>
+
             <Border
-                Width="{Binding ProfileWidth, ElementName=profileLayout}"
-                Height="{Binding ProfileHeight, ElementName=profileLayout}"
+                Width="{Binding ProjectedWidth, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                Height="{Binding ProjectedHeight, RelativeSource={RelativeSource AncestorType=UserControl}}"
                 Background="{ui:ThemeResource SolidBackgroundFillColorTertiaryBrush}"
                 BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="{Binding BorderThickness, ElementName=profileLayout}"
-                CornerRadius="{Binding CornerRadius, ElementName=profileLayout}">
+                BorderThickness="{Binding ProjectedBorderThickness, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                CornerRadius="{Binding ProjectedCornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}">
                 <Border.ContextMenu>
                     <ContextMenu
                         MinWidth="240"

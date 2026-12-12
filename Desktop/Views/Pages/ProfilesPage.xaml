@@ -24,6 +24,6 @@
             <RowDefinition Height="auto" />
         </Grid.RowDefinitions>
 
-        <controls:ProfileLayout />
+        <controls:ProfileLayout BorderThickness="2" CornerRadius="12" />
     </Grid>
 </Page>
