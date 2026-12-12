@@ -1,10 +1,13 @@
 ﻿using DependencyPropertyGenerator;
+using Desktop.Models;
+using System.Collections.ObjectModel;
 using System.Windows.Controls;
 
 namespace Desktop.Views.Controls
 {
     
     [DependencyProperty<bool>("IsEditorMode", DefaultValue = true)]
+    [DependencyProperty<ProfileDefinition>("ProfileDefinition")]
 
     [DependencyProperty<double>("RatioWidth", DefaultValue = 19.5)]
     [DependencyProperty<double>("RatioHeight", DefaultValue = 9)]
@@ -20,6 +23,7 @@ namespace Desktop.Views.Controls
     {
         public ProfileLayout()
         {
+            ProfileDefinition = new();
             InitializeComponent();
         }
 
