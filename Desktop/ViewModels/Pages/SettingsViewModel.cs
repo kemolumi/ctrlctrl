@@ -1,41 +1,65 @@
-﻿using Wpf.Ui.Abstractions.Controls;
+﻿using Desktop.Views.Pages;
+using Wpf.Ui.Abstractions.Controls;
 using Wpf.Ui.Appearance;
+using Desktop.Models;
 
 namespace Desktop.ViewModels.Pages
 {
     public partial class SettingsViewModel : ObservableObject, INavigationAware
     {
-        private bool _isInitialized = false;
+        [ObservableProperty]
+        public partial int PollingRate { get; set; }
 
         [ObservableProperty]
-        private string _appVersion = String.Empty;
+        public partial ushort Port { get; set; }
 
         [ObservableProperty]
-        private ApplicationTheme _currentTheme = ApplicationTheme.Unknown;
+        public partial string DisplayName { get; set; }
+
+        [ObservableProperty]
+        public partial string CommunityApi { get; set; }
+
+        [ObservableProperty]
+        public partial ApplicationTheme CurrentTheme { get; set; } = ApplicationTheme.Unknown;
+
+        private readonly ServiceSettings _serviceSettings;
+
+        public SettingsViewModel(ServiceSettings serviceSettings)
+        {
+            _serviceSettings = serviceSettings;
+            PopulateViewModel();
+        }
 
         public Task OnNavigatedToAsync()
         {
-            if (!_isInitialized)
-                InitializeViewModel();
-
+            PopulateViewModel();
             return Task.CompletedTask;
+        }
+
+        private void PopulateViewModel()
+        {
+            CurrentTheme = ApplicationThemeManager.GetAppTheme();
+            PollingRate = _serviceSettings.PollingRate;
+            Port = _serviceSettings.Port;
+            DisplayName =  Environment.MachineName;
+            CommunityApi = _serviceSettings.CommunityApi?.ToString() ?? "";
         }
 
         public Task OnNavigatedFromAsync() => Task.CompletedTask;
 
-        private void InitializeViewModel()
+        [RelayCommand]
+        public void SaveSettings()
         {
-            CurrentTheme = ApplicationThemeManager.GetAppTheme();
-            AppVersion = $"UiDesktopApp1 - {GetAssemblyVersion()}";
+            _serviceSettings.DisplayName = string.IsNullOrWhiteSpace(DisplayName) ? Environment.MachineName : DisplayName;
 
-            _isInitialized = true;
+            if (Uri.TryCreate(CommunityApi,UriKind.Absolute,out Uri? uri))
+                _serviceSettings.CommunityApi = uri;
+            _serviceSettings.PollingRate = PollingRate;
+            _serviceSettings.Port = Port;
+            _serviceSettings.SaveAndNotify();
         }
 
-        private string GetAssemblyVersion()
-        {
-            return System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString()
-                ?? String.Empty;
-        }
+
 
         [RelayCommand]
         private void OnChangeTheme(string parameter)
