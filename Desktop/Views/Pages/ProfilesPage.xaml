@@ -18,11 +18,80 @@
     ScrollViewer.CanContentScroll="False"
     mc:Ignorable="d">
     <Grid>
-        <ui:Button
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel Orientation="Vertical">
+                <ItemsControl ItemsSource="{Binding ViewModel.ObservableProfiles}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <ui:CardControl>
+                                <ui:CardControl.Header>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="0.4*" />
+                                            <ColumnDefinition Width="0.6*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid Grid.Column="0" HorizontalAlignment="Left">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="0.4*" />
+                                                <ColumnDefinition Width="0.6*" />
+                                            </Grid.ColumnDefinitions>
+                                            <controls:ProfileViewport
+                                                Grid.Column="0"
+                                                IsEditable="False"
+                                                Profile="{Binding}" />
+                                            <StackPanel
+                                                Grid.Column="1"
+                                                Margin="12,0,0,0"
+                                                Orientation="Vertical">
+                                                <ui:TextBlock
+                                                    Margin="0"
+                                                    FontSize="20"
+                                                    FontTypography="BodyStrong"
+                                                    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                                    Text="{Binding ProfileName}"
+                                                    TextWrapping="WrapWithOverflow" />
+                                                <StackPanel Orientation="Horizontal">
+                                                    <ui:TextBlock VerticalAlignment="Bottom" Text="Design dimension: " />
+                                                    <ui:TextBlock
+                                                        Appearance="Secondary"
+                                                        FontSize="16"
+                                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                        Text="{Binding Width}"
+                                                        TextWrapping="WrapWithOverflow" />
+                                                    <ui:TextBlock
+                                                        Margin="4,0"
+                                                        VerticalAlignment="Bottom"
+                                                        Text="x" />
+                                                    <ui:TextBlock
+                                                        Appearance="Secondary"
+                                                        FontSize="16"
+                                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                        Text="{Binding Height}"
+                                                        TextWrapping="WrapWithOverflow" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Grid Grid.Column="1" HorizontalAlignment="Right" />
+                                    </Grid>
+                                </ui:CardControl.Header>
+                            </ui:CardControl>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!--<ui:Button
+            Grid.Row="2"
             Appearance="Primary"
             Command="{Binding ViewModel.CreateDialogCommand}"
             Content="Create"
             Icon="{ui:SymbolIcon Symbol=Add20,
-                                 FontSize=20}" />
+                                 FontSize=20}" />-->
     </Grid>
 </Page>
