@@ -21,8 +21,20 @@ namespace Desktop.Models
         [ObservableProperty]
         public partial IPEndPoint Endpoint { get; private set; }
 
-        [ObservableProperty]
-        public partial bool Activated { get; private set; } = false;
+        private bool _activated = false;
+
+        public bool Activated
+        {
+            get => Volatile.Read(ref _activated);
+            set
+            {
+                if (Volatile.Read(ref _activated) == value)
+                    return;
+
+                if (Interlocked.Exchange(ref _activated, value) != value)
+                    Application.Current.Dispatcher.Invoke(() => OnPropertyChanged(nameof(Activated)));
+            }
+        }
 
         private readonly Guid _connectionId = Guid.NewGuid();
         private readonly TcpClient _connection;
@@ -36,8 +48,8 @@ namespace Desktop.Models
         private static readonly byte[] _pong = [5];
         private static readonly byte[] _disconnect = [0];
 
-        private readonly SemaphoreSlim _vibrationGate = new(1, 1);
-        private byte[] _vibration = [2, 0];
+        private readonly SemaphoreSlim _sendGate = new(1, 1);
+        private readonly byte[] _vibration = [2, 0];
 
         public ClientHandler(Guid deviceId, string deviceName, TcpClient connection, IXbox360Controller controller)
         {
@@ -141,7 +153,12 @@ namespace Desktop.Models
                         }
                         break;
                     case 5:
-                        await _stream.WriteAsync(_pong, ct);
+                        await _sendGate.WaitAsync(ct);
+                        try
+                        {
+                            await _stream.WriteAsync(_pong, ct);
+                        }
+                        finally { _sendGate.Release(); }
                         continue;
                 }
                 Interlocked.Exchange(ref _dirty, true);
@@ -156,13 +173,13 @@ namespace Desktop.Models
             {
                 if (!Activated) return;
 
-                await _vibrationGate.WaitAsync();
+                await _sendGate.WaitAsync(_cts.Token);
                 try
                 {
                     _vibration[1] = (byte)((ev.LargeMotor * 2 + ev.SmallMotor) / 3);
                     await _stream.WriteAsync(_vibration);
                 }
-                finally { _vibrationGate.Release(); }
+                finally { _sendGate.Release(); }
             });
         }
 
@@ -184,7 +201,7 @@ namespace Desktop.Models
         public void DisposeSilenty()
         {
             if (Interlocked.Exchange(ref _disposed, true)) return;
-            _ = Cleanup();
+            Cleanup();
 
             GC.SuppressFinalize(this);
         }
@@ -193,33 +210,26 @@ namespace Desktop.Models
         {
             if (Interlocked.Exchange(ref _disposed, true)) return;
             SelfBanish();
-            _ = Cleanup();
+            Cleanup();
 
             GC.SuppressFinalize(this);
         }
 
-        ~ClientHandler()
+        private void Cleanup()
         {
-            if (Interlocked.Exchange(ref _disposed, true)) return;
-            SelfBanish();
-            _ = Cleanup();
-        }
-
-        private async Task Cleanup()
-        {
-            Activated = false;
+            Activated =  false;
+            _cts.Cancel();
 
             _controller.FeedbackReceived -= SendVibration;
             _controller.Disconnect();
-            _cts.Cancel();
 
             try
             {
-                await _connection.GetStream().WriteAsync(_disconnect);
+                _connection.Client.Shutdown(SocketShutdown.Both);
+                _connection.Close();
             }
             catch { }
 
-            _connection.Close();
         }
 
         private void SelfBanish() => WeakReferenceMessenger.Default.Send(new ClientSelfBanishMessage(Endpoint));
