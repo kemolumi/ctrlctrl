@@ -1,6 +1,6 @@
-﻿using Desktop.Models;
-using DependencyPropertyGenerator;
+﻿using DependencyPropertyGenerator;
 using Desktop.Helpers;
+using Desktop.Models;
 using Wpf.Ui.Controls;
 
 namespace Desktop.Controls
