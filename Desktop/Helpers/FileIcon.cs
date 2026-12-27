@@ -1,4 +1,5 @@
-﻿using System.Windows.Controls;
+﻿using System.Diagnostics;
+using System.Windows.Controls;
 using System.Windows.Media;
 
 namespace Desktop.Helpers
@@ -26,17 +27,33 @@ namespace Desktop.Helpers
 
         private static async void OnChanged(DependencyObject o, DependencyPropertyChangedEventArgs e)
         {
-            if (o is not Image image) return;
+            if (o is not FrameworkElement image) return;
+            if (image is not Image && image is not Wpf.Ui.Controls.Image && image is not Wpf.Ui.Controls.ImageIcon) return;
 
             int version = (int)image.GetValue(VersionProperty) + 1;
             image.SetValue(VersionProperty, version);
-            image.Source = null;
+
+            SetSource(image, null);
 
             int pixels = (int)Math.Ceiling(GetSize(image) * VisualTreeHelper.GetDpi(image).DpiScaleX);
             var source = await IconFetcher.GetAsync(GetPath(image), pixels, GetGroupIndex(image));
 
-            if ((int)image.GetValue(VersionProperty) == version)
-                image.Source = source;
+            if ((int)image.GetValue(VersionProperty) != version)
+                return;
+
+            SetSource(image, source);
+        }
+
+        private static void SetSource(FrameworkElement image, ImageSource? source)
+        {
+            if (image is Image normal)
+                normal.Source = source;
+            else if (image is Wpf.Ui.Controls.Image wpfUiImage)
+                wpfUiImage.Source = source;
+            else if (image is Wpf.Ui.Controls.ImageIcon wpfUiImageIcon)
+                wpfUiImageIcon.Source = source;
+            else
+                return;
         }
     }
 }
