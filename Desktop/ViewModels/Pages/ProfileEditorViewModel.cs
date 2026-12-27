@@ -1,12 +1,14 @@
 ﻿using Desktop.Models;
-using System.Diagnostics;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
+using Wpf.Ui.Abstractions.Controls;
 
 namespace Desktop.ViewModels.Pages
 {
-    public partial class ProfileEditorViewModel : ObservableObject
+    public partial class ProfileEditorViewModel : ObservableObject, INavigationAware
     {
         [ObservableProperty]
         public partial Cursor EditorCursor { get; set; } = Cursors.Arrow;
@@ -39,6 +41,12 @@ namespace Desktop.ViewModels.Pages
         private AdornerLayer? _editorAdorner;
         private Point _lastPointer;
         private bool _panning = false;
+        private readonly IDbContextFactory<StoreContext> _store;
+
+        public ProfileEditorViewModel()
+        {
+            _store = App.Services.GetRequiredService<IDbContextFactory<StoreContext>>();
+        }
 
         public void SupplyEditorGrid(Grid editorGrid)
         {
@@ -186,6 +194,18 @@ namespace Desktop.ViewModels.Pages
             Scale = 1;
             OffsetX = 0;
             OffsetY = 0;
+        }
+
+        public Task OnNavigatedToAsync() => Task.CompletedTask;
+
+        public async Task OnNavigatedFromAsync()
+        {
+            if (Profile is null)
+                return;
+
+            var dbContext = await _store.CreateDbContextAsync();
+            dbContext.Profiles.Update(Profile);
+            await dbContext.SaveChangesAsync();
         }
     }
 }
