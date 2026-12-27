@@ -16,14 +16,12 @@
     <ui:CardControl
         helpers:AnimatedStuff.Power="0.05"
         helpers:AnimatedStuff.X="{Binding X, RelativeSource={RelativeSource AncestorType=UserControl}}"
-        CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}">
+        CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}"
+        Header="{Binding Body, RelativeSource={RelativeSource AncestorType=UserControl}}">
         <i:Interaction.Triggers>
             <i:EventTrigger EventName="Loaded">
                 <i:InvokeCommandAction Command="{Binding LoadXCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" PassEventArgsToCommand="True" />
             </i:EventTrigger>
         </i:Interaction.Triggers>
-        <ui:CardControl.Header>
-            <ContentPresenter Content="{Binding Body, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-        </ui:CardControl.Header>
     </ui:CardControl>
 </UserControl>

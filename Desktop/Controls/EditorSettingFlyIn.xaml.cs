@@ -1,4 +1,5 @@
 ﻿using DependencyPropertyGenerator;
+using System.Collections;
 using System.Windows.Controls;
 using System.Windows.Markup;
 
@@ -24,5 +25,24 @@ namespace Desktop.Controls
         private void LoadX() => OnIsOpenChanged();
 
         partial void OnIsOpenChanged() => X = IsOpen ? 0 : -ActualWidth - ExtraX;
+
+        partial void OnBodyChanged(object? oldValue, object? newValue)
+        {
+            RemoveLogicalChild(oldValue);
+            AddLogicalChild(newValue);
+        }
+
+        protected override IEnumerator LogicalChildren
+        {
+            get
+            {
+                var children = base.LogicalChildren;
+                while (children?.MoveNext() == true)
+                    yield return children.Current;
+
+                if (Body is not null)
+                    yield return Body;
+            }
+        }
     }
 }
