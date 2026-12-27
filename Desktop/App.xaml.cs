@@ -94,7 +94,7 @@ namespace Desktop
                 services.AddSingleton<ProfilesPage>();
                 services.AddSingleton<ProfilesViewModel>();
 
-                services.AddSingleton<ProfileEditorPage>();
+                services.AddTransient<ProfileEditorPage>();
 
                 services.AddSingleton<SettingsPage>();
                 services.AddSingleton<SettingsViewModel>();
