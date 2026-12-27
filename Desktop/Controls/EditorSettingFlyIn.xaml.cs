@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Text;
-using System.Windows;
+﻿using DependencyPropertyGenerator;
 using System.Windows.Controls;
 using System.Windows.Markup;
-using DependencyPropertyGenerator;
 
 namespace Desktop.Controls
 {
