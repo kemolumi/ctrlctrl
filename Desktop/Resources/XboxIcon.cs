@@ -7,7 +7,7 @@ using Wpf.Ui.Controls;
 
 namespace Desktop.Resources
 {
-    public enum IconSymbol
+    public enum XboxInputSymbol
     {
         None = 0,
         ControllerXbox360 = 0xE000,
@@ -117,8 +117,8 @@ namespace Desktop.Resources
 
         public static readonly DependencyProperty SymbolProperty =
             DependencyProperty.Register(
-                nameof(Symbol), typeof(IconSymbol), typeof(XboxIcon),
-                new PropertyMetadata(IconSymbol.None, (d, _) => ((XboxIcon)d).UpdateGlyph()));
+                nameof(Symbol), typeof(XboxInputSymbol), typeof(XboxIcon),
+                new PropertyMetadata(XboxInputSymbol.None, (d, _) => ((XboxIcon)d).UpdateGlyph()));
 
         public static readonly DependencyProperty FontSizeProperty =
             TextElement.FontSizeProperty.AddOwner(
@@ -128,9 +128,9 @@ namespace Desktop.Resources
                     FrameworkPropertyMetadataOptions.Inherits,
                     (d, _) => ((XboxIcon)d).UpdateGlyph()));
 
-        public IconSymbol Symbol
+        public XboxInputSymbol Symbol
         {
-            get => (IconSymbol)GetValue(SymbolProperty);
+            get => (XboxInputSymbol)GetValue(SymbolProperty);
             set => SetValue(SymbolProperty, value);
         }
 
@@ -160,7 +160,7 @@ namespace Desktop.Resources
 
         private void UpdateGlyph()
         {
-            _glyph?.Update(Symbol == IconSymbol.None ? 0 : (int)Symbol, FontSize);
+            _glyph?.Update(Symbol == XboxInputSymbol.None ? 0 : (int)Symbol, FontSize);
         }
 
         private sealed class GlyphElement : FrameworkElement

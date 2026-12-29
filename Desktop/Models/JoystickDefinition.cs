@@ -1,15 +1,14 @@
 ﻿using Desktop.Helpers;
-using Nefarius.ViGEm.Client.Targets.Xbox360;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Windows.Media;
 
 namespace Desktop.Models
 {
     [ComplexType]
-    public partial class JoystickDefinition : ObservableObject, IKeyDefinition<Xbox360Axis, JoystickProperties>
+    public partial class JoystickDefinition : ObservableObject, IKeyDefinition<byte, JoystickProperties>
     {
         [ObservableProperty]
-        public partial Xbox360Axis KeyCode { get; set; }
+        public partial byte KeyCode { get; set; }
 
         [ObservableProperty]
         public partial Helpers.Transform Transform { get; set; }

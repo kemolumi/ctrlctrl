@@ -8,10 +8,10 @@ namespace Desktop.Resources
     {
         public XboxIconMarkup() { }
 
-        public XboxIconMarkup(IconSymbol symbol) => Symbol = symbol;
+        public XboxIconMarkup(XboxInputSymbol symbol) => Symbol = symbol;
 
         [ConstructorArgument("symbol")]
-        public IconSymbol Symbol { get; set; }
+        public XboxInputSymbol Symbol { get; set; }
 
         public double? FontSize { get; set; }
 

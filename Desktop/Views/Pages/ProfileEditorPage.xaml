@@ -259,27 +259,49 @@
                                 <Setter Property="Appearance" Value="Transparent" />
                                 <Setter Property="BorderBrush" Value="Transparent" />
                             </Style>
+
+                            <converters:XboxSymbolToIconConverter x:Key="XboxSymbolToIconConverter" />
+
+                            <Style
+                                x:Key="InputStyle"
+                                BasedOn="{StaticResource {x:Type MenuItem}}"
+                                TargetType="MenuItem">
+                                <Setter Property="Header" Value="{Binding Name}" />
+                                <Setter Property="Icon" Value="{Binding Symbol, Converter={StaticResource XboxSymbolToIconConverter}}" />
+                            </Style>
+
+                            <Style x:Key="SeparatorStyle" TargetType="MenuItem">
+                                <Setter Property="Focusable" Value="False" />
+                                <Setter Property="IsHitTestVisible" Value="False" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="MenuItem">
+                                            <Separator Margin="4,2" />
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+
+                            <helpers:InputStyleSelector
+                                x:Key="InputStyleSelector"
+                                InputStyle="{StaticResource InputStyle}"
+                                SeparatorStyle="{StaticResource SeparatorStyle}" />
+
+                            <Style
+                                x:Key="InputMenuStyle"
+                                BasedOn="{StaticResource {x:Type ContextMenu}}"
+                                TargetType="ContextMenu">
+                                <Setter Property="Placement" Value="Top" />
+                                <Setter Property="ItemContainerStyleSelector" Value="{StaticResource InputStyleSelector}" />
+                            </Style>
                         </StackPanel.Resources>
 
                         <ui:DropDownButton Icon="{res:XboxIconMarkup Symbol=XboxButtonA, FontSize=38}" ToolTip="Buttons">
                             <ui:DropDownButton.Flyout>
-                                <ContextMenu Placement="Top">
-                                    <MenuItem Header="A" Icon="{res:XboxIconMarkup Symbol=XboxButtonA, FontSize=38}" />
-                                    <MenuItem Header="B" Icon="{res:XboxIconMarkup Symbol=XboxButtonB, FontSize=38}" />
-                                    <MenuItem Header="X" Icon="{res:XboxIconMarkup Symbol=XboxButtonX, FontSize=38}" />
-                                    <MenuItem Header="Y" Icon="{res:XboxIconMarkup Symbol=XboxButtonY, FontSize=38}" />
-
-                                    <Separator Margin="4,2" />
-
-                                    <MenuItem Header="Start" Icon="{res:XboxIconMarkup Symbol=XboxButtonStart, FontSize=38}" />
-                                    <MenuItem Header="Back" Icon="{res:XboxIconMarkup Symbol=XboxButtonBack, FontSize=38}" />
-                                    <MenuItem Header="Guide" Icon="{res:XboxIconMarkup Symbol=XboxGuide, FontSize=38}" />
-
-                                    <Separator Margin="4,2" />
-
-                                    <MenuItem Header="Left Shoulder" Icon="{res:XboxIconMarkup Symbol=XboxLb, FontSize=38}" />
-                                    <MenuItem Header="Right Shoulder" Icon="{res:XboxIconMarkup Symbol=XboxRb, FontSize=38}" />
-                                </ContextMenu>
+                                <ContextMenu
+                                    ItemsSource="{x:Static helpers:XboxInputsCategories.Buttons}"
+                                    Placement="Top"
+                                    Style="{StaticResource InputMenuStyle}" />
                             </ui:DropDownButton.Flyout>
                         </ui:DropDownButton>
 
@@ -289,10 +311,10 @@
                                                       FontSize=38}"
                             ToolTip="Triggers">
                             <ui:DropDownButton.Flyout>
-                                <ContextMenu Placement="Top">
-                                    <MenuItem Header="Left Trigger" Icon="{res:XboxIconMarkup Symbol=XboxLt, FontSize=38}" />
-                                    <MenuItem Header="Right Trigger" Icon="{res:XboxIconMarkup Symbol=XboxRt, FontSize=38}" />
-                                </ContextMenu>
+                                <ContextMenu
+                                    ItemsSource="{x:Static helpers:XboxInputsCategories.Triggers}"
+                                    Placement="Top"
+                                    Style="{StaticResource InputMenuStyle}" />
                             </ui:DropDownButton.Flyout>
                         </ui:DropDownButton>
 
@@ -302,26 +324,19 @@
                                                       FontSize=38}"
                             ToolTip="D-Pad">
                             <ui:DropDownButton.Flyout>
-                                <ContextMenu Placement="Top">
-                                    <MenuItem Header="D-Pad Up" Icon="{res:XboxIconMarkup Symbol=XboxDpadUpOutline, FontSize=38}" />
-                                    <MenuItem Header="D-Pad Down" Icon="{res:XboxIconMarkup Symbol=XboxDpadDownOutline, FontSize=38}" />
-                                    <MenuItem Header="D-Pad Left" Icon="{res:XboxIconMarkup Symbol=XboxDpadLeftOutline, FontSize=38}" />
-                                    <MenuItem Header="D-Pad Right" Icon="{res:XboxIconMarkup Symbol=XboxDpadRightOutline, FontSize=38}" />
-                                </ContextMenu>
+                                <ContextMenu
+                                    ItemsSource="{x:Static helpers:XboxInputsCategories.DPads}"
+                                    Placement="Top"
+                                    Style="{StaticResource InputMenuStyle}" />
                             </ui:DropDownButton.Flyout>
                         </ui:DropDownButton>
 
                         <ui:DropDownButton Icon="{res:XboxIconMarkup Symbol=XboxStickL, FontSize=38}" ToolTip="Joysticks">
                             <ui:DropDownButton.Flyout>
-                                <ContextMenu Placement="Top">
-                                    <MenuItem Header="Left Joystick" Icon="{res:XboxIconMarkup Symbol=XboxStickL, FontSize=38}" />
-                                    <MenuItem Header="Right Joystick" Icon="{res:XboxIconMarkup Symbol=XboxStickR, FontSize=38}" />
-
-                                    <Separator Margin="4,2" />
-
-                                    <MenuItem Header="Left Thumb" Icon="{res:XboxIconMarkup Symbol=XboxStickLPress, FontSize=38}" />
-                                    <MenuItem Header="Right Thumb" Icon="{res:XboxIconMarkup Symbol=XboxStickRPress, FontSize=38}" />
-                                </ContextMenu>
+                                <ContextMenu
+                                    ItemsSource="{x:Static helpers:XboxInputsCategories.Joysticks}"
+                                    Placement="Top"
+                                    Style="{StaticResource InputMenuStyle}" />
                             </ui:DropDownButton.Flyout>
                         </ui:DropDownButton>
                     </StackPanel>
