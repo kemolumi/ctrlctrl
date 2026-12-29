@@ -8,50 +8,33 @@ using System.Collections.ObjectModel;
 using System.Windows.Data;
 using System.Windows.Media;
 using Wpf.Ui;
+using Wpf.Ui.Abstractions.Controls;
 using Wpf.Ui.Controls;
 
 namespace Desktop.ViewModels.Pages
 {
-    public partial class ProfilesViewModel : ObservableObject
+    public partial class ProfilesViewModel : ObservableObject, INavigationAware
     {
         [ObservableProperty]
-        public partial ObservableCollection<ProfileDefinition> ObservableProfiles { get; private set; } = [];
-
-        [ObservableProperty]
-        public partial ProfileDefinition TestProfile { get; set; } = new("Hello", 1920, 1080)
+        public partial ObservableCollection<ProfileDefinition> ObservableProfiles { get; private set; } = [new("Hello", 1920, 1080)
         {
             Buttons = [ new() {
                         KeyCode = Xbox360Button.A,
                         Transform = new() { Height = 100, Width = 100, X = 0, Y = 0 },
                         Properties = new() { BorderColor = Color.FromRgb(255, 0, 0), FilledColor = Color.FromRgb(0, 255, 0) },
                     } ]
-        };
+        }];
 
         [ObservableProperty]
         public partial ProfileDefinition? CreateProfilePreview { get; set; }
 
         private readonly INavigationService _navigationService;
+        private readonly IDbContextFactory<StoreContext> _store;
 
         public ProfilesViewModel(IDbContextFactory<StoreContext> store, INavigationService navigationService)
         {
             _navigationService = navigationService;
-
-            Task.Run(async () =>
-            {
-                var smth = await store.CreateDbContextAsync();
-
-                await smth.Profiles.AddAsync(TestProfile);
-
-                await smth.SaveChangesAsync();
-
-                await Application.Current.Dispatcher.InvokeAsync(() =>
-                {
-                    foreach (var profile in smth.Profiles.AsNoTracking().Take(10))
-                    {
-                        ObservableProfiles.Add(profile);
-                    }
-                });
-            });
+            _store = store;
         }
 
         private readonly IContentDialogService _contentDialogService = App.Services.GetRequiredService<IContentDialogService>();
@@ -73,6 +56,10 @@ namespace Desktop.ViewModels.Pages
             if (result != ContentDialogResult.Primary)
                 return;
 
+            var dbContext = await _store.CreateDbContextAsync();
+            await dbContext.Profiles.AddAsync(CreateProfilePreview);
+            await dbContext.SaveChangesAsync();
+
             ProfileEditorViewModel profileEditorViewModel = new()
             {
                 Profile = CreateProfilePreview,
@@ -80,5 +67,50 @@ namespace Desktop.ViewModels.Pages
 
             _navigationService.NavigateWithHierarchy(typeof(ProfileEditorPage), profileEditorViewModel);
         }
+
+        [RelayCommand]
+        private void OnEditProfile(ProfileDefinition? profile)
+        {
+            if (profile is null)
+                return;
+
+            ProfileEditorViewModel profileEditorViewModel = new()
+            {
+                Profile = profile,
+            };
+
+            _navigationService.NavigateWithHierarchy(typeof(ProfileEditorPage), profileEditorViewModel);
+        }
+
+        [RelayCommand]
+        private async Task OnDeleteProfile(ProfileDefinition? profile)
+        {
+            if (profile is null)
+                return;
+
+            var dbContext = await _store.CreateDbContextAsync();
+            dbContext.Profiles.Remove(profile);
+            await dbContext.SaveChangesAsync();
+
+            await PopulateProfiles();
+        }
+
+        private async Task PopulateProfiles()
+        {
+            await Application.Current.Dispatcher.InvokeAsync(ObservableProfiles.Clear);
+
+            var dbContext = await _store.CreateDbContextAsync();
+            await Application.Current.Dispatcher.InvokeAsync(async () =>
+            {
+                foreach (var profile in await dbContext.Profiles.AsNoTracking().ToListAsync())
+                {
+                    ObservableProfiles.Add(profile);
+                }
+            });
+        }
+
+        public async Task OnNavigatedToAsync() => await PopulateProfiles();
+
+        public Task OnNavigatedFromAsync() => Task.CompletedTask;
     }
 }

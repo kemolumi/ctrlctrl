@@ -217,7 +217,7 @@ namespace Desktop.Models
 
         private void Cleanup()
         {
-            Activated =  false;
+            Activated = false;
             _cts.Cancel();
 
             _controller.FeedbackReceived -= SendVibration;
