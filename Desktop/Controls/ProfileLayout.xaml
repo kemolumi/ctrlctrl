@@ -14,49 +14,59 @@
     <UserControl.Resources>
         <converters:EventArgsWithTransformConverter x:Key="EventArgsWithTransformConverter" />
         <converters:ColorToBrushConverter x:Key="ColorToBrushConverter" />
+
+        <ItemsPanelTemplate x:Key="CanvasPanel">
+            <Canvas />
+        </ItemsPanelTemplate>
+
+        <Style x:Key="CanvasItemStyle" TargetType="ContentPresenter">
+            <Setter Property="Canvas.Left" Value="{Binding Transform.X}" />
+            <Setter Property="Canvas.Top" Value="{Binding Transform.Y}" />
+        </Style>
+
+        <DataTemplate x:Key="CanvasElementTemplate">
+            <Border
+                Width="{Binding Transform.Width}"
+                Height="{Binding Transform.Height}"
+                Background="{Binding Properties.FilledColor, Converter={StaticResource ColorToBrushConverter}}"
+                BorderBrush="{Binding Properties.BorderColor, Converter={StaticResource ColorToBrushConverter}}"
+                BorderThickness="{Binding Properties.BorderThickness}"
+                CornerRadius="{Binding Properties.CornerRadius}"
+                Focusable="True">
+                <i:Interaction.Triggers>
+                    <i:EventTrigger EventName="MouseDown">
+                        <i:InvokeCommandAction Command="{Binding RequestFocusCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" PassEventArgsToCommand="True" />
+                    </i:EventTrigger>
+                    <i:EventTrigger EventName="GotFocus">
+                        <i:InvokeCommandAction
+                            Command="{Binding ShowAdornerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            EventArgsConverter="{StaticResource EventArgsWithTransformConverter}"
+                            EventArgsConverterParameter="{Binding Transform}"
+                            PassEventArgsToCommand="True" />
+                    </i:EventTrigger>
+                    <i:EventTrigger EventName="LostFocus">
+                        <i:InvokeCommandAction Command="{Binding HideAdornerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" PassEventArgsToCommand="True" />
+                    </i:EventTrigger>
+                </i:Interaction.Triggers>
+            </Border>
+        </DataTemplate>
     </UserControl.Resources>
 
-    <ItemsControl ItemsSource="{Binding Profile.Buttons, RelativeSource={RelativeSource AncestorType=UserControl}}">
-        <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-                <Canvas />
-            </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-
-        <ItemsControl.ItemContainerStyle>
-            <Style TargetType="ContentPresenter">
-                <Setter Property="Canvas.Left" Value="{Binding Transform.X}" />
-                <Setter Property="Canvas.Top" Value="{Binding Transform.Y}" />
-            </Style>
-        </ItemsControl.ItemContainerStyle>
-
-        <ItemsControl.ItemTemplate>
-            <DataTemplate>
-                <Border
-                    Width="{Binding Transform.Width}"
-                    Height="{Binding Transform.Height}"
-                    Background="{Binding Properties.FilledColor, Converter={StaticResource ColorToBrushConverter}}"
-                    BorderBrush="{Binding Properties.BorderColor, Converter={StaticResource ColorToBrushConverter}}"
-                    BorderThickness="{Binding Properties.BorderThickness}"
-                    CornerRadius="{Binding Properties.CornerRadius}"
-                    Focusable="True">
-                    <i:Interaction.Triggers>
-                        <i:EventTrigger EventName="MouseDown">
-                            <i:InvokeCommandAction Command="{Binding RequestFocusCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" PassEventArgsToCommand="True" />
-                        </i:EventTrigger>
-                        <i:EventTrigger EventName="GotFocus">
-                            <i:InvokeCommandAction
-                                Command="{Binding ShowAdornerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                EventArgsConverter="{StaticResource EventArgsWithTransformConverter}"
-                                EventArgsConverterParameter="{Binding Transform}"
-                                PassEventArgsToCommand="True" />
-                        </i:EventTrigger>
-                        <i:EventTrigger EventName="LostFocus">
-                            <i:InvokeCommandAction Command="{Binding HideAdornerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" PassEventArgsToCommand="True" />
-                        </i:EventTrigger>
-                    </i:Interaction.Triggers>
-                </Border>
-            </DataTemplate>
-        </ItemsControl.ItemTemplate>
-    </ItemsControl>
+    <Grid>
+        <ItemsControl
+            ItemContainerStyle="{StaticResource CanvasItemStyle}"
+            ItemTemplate="{StaticResource CanvasElementTemplate}"
+            ItemsPanel="{StaticResource CanvasPanel}"
+            ItemsSource="{Binding Profile.Buttons, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+        <ItemsControl
+            ItemContainerStyle="{StaticResource CanvasItemStyle}"
+            ItemTemplate="{StaticResource CanvasElementTemplate}"
+            ItemsPanel="{StaticResource CanvasPanel}"
+            ItemsSource="{Binding Profile.Triggers, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+        <ItemsControl
+            ItemContainerStyle="{StaticResource CanvasItemStyle}"
+            ItemTemplate="{StaticResource CanvasElementTemplate}"
+            ItemsPanel="{StaticResource CanvasPanel}"
+            ItemsSource="{Binding Profile.Joysticks, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+    </Grid>
 </UserControl>
