@@ -12,10 +12,10 @@ namespace Desktop.Models
         public partial Xbox360Button KeyCode { get; set; }
 
         [ObservableProperty]
-        public partial Helpers.Transform Transform { get; set; }
+        public partial Helpers.Transform Transform { get; set; } = new();
 
         [ObservableProperty]
-        public partial ButtonProperties Properties { get; set; }
+        public partial ButtonProperties Properties { get; set; } = new();
     }
 
     [ComplexType]
@@ -34,10 +34,10 @@ namespace Desktop.Models
         public partial double BorderThickness { get; set; } = 2;
 
         [ObservableProperty]
-        public partial Color BorderColor { get; set; }
+        public partial Color BorderColor { get; set; } = Color.FromRgb(217, 217, 217);
 
         [ObservableProperty]
-        public partial Color FilledColor { get; set; }
+        public partial Color FilledColor { get; set; } = Color.FromRgb(217, 217, 217);
 
         [ObservableProperty]
         public partial bool ToggleFillOnDown { get; set; } = false;

@@ -26,9 +26,9 @@ namespace Desktop.Models
 
         public ObservableCollection<ButtonDefinition> Buttons { get; set; } = [];
 
-        public ObservableCollection<ButtonDefinition> Triggers { get; set; } = [];
+        public ObservableCollection<TriggerDefinition> Triggers { get; set; } = [];
 
-        public ObservableCollection<ButtonDefinition> Joysticks { get; set; } = [];
+        public ObservableCollection<JoystickDefinition> Joysticks { get; set; } = [];
 
         public string ExportJson() => JsonSerializer.Serialize(this);
     }

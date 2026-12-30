@@ -11,10 +11,10 @@ namespace Desktop.Models
         public partial byte KeyCode { get; set; }
 
         [ObservableProperty]
-        public partial Helpers.Transform Transform { get; set; }
+        public partial Helpers.Transform Transform { get; set; } = new();
 
         [ObservableProperty]
-        public partial JoystickProperties Properties { get; set; }
+        public partial JoystickProperties Properties { get; set; } = new();
     }
 
     [ComplexType]
@@ -27,16 +27,16 @@ namespace Desktop.Models
         public partial bool Filled { get; set; } = false;
 
         [ObservableProperty]
-        public partial double BorderRadius { get; set; } = 12;
+        public partial double CornerRadius { get; set; } = 9999;
 
         [ObservableProperty]
-        public partial double BorderStroke { get; set; } = 2;
+        public partial double BorderThickness { get; set; } = 2;
 
         [ObservableProperty]
-        public partial Brush BorderColor { get; set; }
+        public partial Color BorderColor { get; set; } = Color.FromRgb(217, 217, 217);
 
         [ObservableProperty]
-        public partial Brush FilledColor { get; set; }
+        public partial Color FilledColor { get; set; } = Color.FromArgb(0, 0, 0, 0);
 
         [ObservableProperty]
         public partial bool ToggleFillOnDown { get; set; } = false;

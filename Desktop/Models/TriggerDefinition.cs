@@ -12,10 +12,10 @@ namespace Desktop.Models
         public partial Xbox360Slider KeyCode { get; set; }
 
         [ObservableProperty]
-        public partial Helpers.Transform Transform { get; set; }
+        public partial Helpers.Transform Transform { get; set; } = new();
 
         [ObservableProperty]
-        public partial TriggerProperties Properties { get; set; }
+        public partial TriggerProperties Properties { get; set; } = new();
     }
 
     [ComplexType]
@@ -28,16 +28,16 @@ namespace Desktop.Models
         public partial bool Filled { get; set; } = false;
 
         [ObservableProperty]
-        public partial double BorderRadius { get; set; } = 12;
+        public partial double CornerRadius { get; set; } = 12;
 
         [ObservableProperty]
-        public partial double BorderStroke { get; set; } = 2;
+        public partial double BorderThickness { get; set; } = 2;
 
         [ObservableProperty]
-        public partial Brush BorderColor { get; set; }
+        public partial Color BorderColor { get; set; } = Color.FromRgb(217, 217, 217);
 
         [ObservableProperty]
-        public partial Brush FilledColor { get; set; }
+        public partial Color FilledColor { get; set; } = Color.FromRgb(217, 217, 217);
 
         [ObservableProperty]
         public partial bool ToggleFillOnDown { get; set; } = false;
