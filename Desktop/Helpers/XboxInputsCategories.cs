@@ -1,5 +1,4 @@
-﻿using Desktop.Models;
-using Desktop.Resources;
+﻿using Desktop.Resources;
 using Nefarius.ViGEm.Client.Targets.Xbox360;
 using System.Windows.Controls;
 
