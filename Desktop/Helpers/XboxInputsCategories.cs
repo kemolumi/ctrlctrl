@@ -7,9 +7,9 @@ namespace Desktop.Helpers
 {
     public interface IControllerEntry { }
 
-    public sealed record ButtonInput(string Name, XboxInputSymbol Symbol, Xbox360Button Key) : IControllerEntry;
-    public sealed record TriggerInput(string Name, XboxInputSymbol Symbol, Xbox360Slider Key) : IControllerEntry;
-    public sealed record JoystickInput(string Name, XboxInputSymbol Symbol, byte key) : IControllerEntry;
+    public sealed record ButtonInput(string Name, XboxInputSymbol Symbol, Xbox360Button KeyCode) : IControllerEntry;
+    public sealed record TriggerInput(string Name, XboxInputSymbol Symbol, Xbox360Slider KeyCode) : IControllerEntry;
+    public sealed record JoystickInput(string Name, XboxInputSymbol Symbol, byte KeyCode) : IControllerEntry;
 
     public sealed record ControllerSeparator : IControllerEntry;
 
@@ -51,8 +51,8 @@ namespace Desktop.Helpers
     }
     public class InputStyleSelector : StyleSelector
     {
-        public Style InputStyle { get; set; }
-        public Style SeparatorStyle { get; set; }
+        public required Style InputStyle { get; set; }
+        public required Style SeparatorStyle { get; set; }
 
         public override Style SelectStyle(object item, DependencyObject container)
             => item is ControllerSeparator ? SeparatorStyle : InputStyle;
