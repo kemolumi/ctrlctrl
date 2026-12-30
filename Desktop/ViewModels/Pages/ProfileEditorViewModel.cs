@@ -1,9 +1,12 @@
-﻿using Desktop.Models;
+﻿using Desktop.Controls;
+using Desktop.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Nefarius.ViGEm.Client.Targets.Xbox360;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Media;
 using Wpf.Ui.Abstractions.Controls;
 
 namespace Desktop.ViewModels.Pages
@@ -35,8 +38,12 @@ namespace Desktop.ViewModels.Pages
         public partial bool IsLivePreviewOpen { get; set; } = false;
 
         [ObservableProperty]
+        public partial object? PendingAdd { get; private set; }
+
+        [ObservableProperty]
         public partial ProfileDefinition? Profile { get; set; }
 
+        private Cursor _defaultCursor = Cursors.Arrow;
         private Grid? _editorGrid;
         private AdornerLayer? _editorAdorner;
         private Point _lastPointer;
@@ -48,10 +55,47 @@ namespace Desktop.ViewModels.Pages
             _store = App.Services.GetRequiredService<IDbContextFactory<StoreContext>>();
         }
 
+        public Task OnNavigatedToAsync() => Task.CompletedTask;
+
+        public async Task OnNavigatedFromAsync()
+        {
+            if (Profile is null)
+                return;
+
+            var dbContext = await _store.CreateDbContextAsync();
+            dbContext.Profiles.Update(Profile);
+            await dbContext.SaveChangesAsync();
+        }
+
         public void SupplyEditorGrid(Grid editorGrid)
         {
             _editorGrid = editorGrid;
             _editorAdorner = AdornerLayer.GetAdornerLayer(editorGrid);
+        }
+
+        partial void OnPendingAddChanging(object? value)
+        {
+            if (value is not null)
+            {
+                _defaultCursor = Cursors.Cross;
+                EditorCursor = Cursors.Cross;
+            }
+            else
+            {
+                _defaultCursor = Cursors.Arrow;
+                EditorCursor = Cursors.Arrow;
+            }
+        }
+
+        [RelayCommand]
+        private void AddKeyAction(object keyCode)
+        {
+            if (keyCode is Xbox360Button button)
+                PendingAdd = new ButtonDefinition() { KeyCode = button };
+            if (keyCode is Xbox360Slider trigger)
+                PendingAdd = new TriggerDefinition() { KeyCode = trigger };
+            if (keyCode is byte joystick)
+                PendingAdd = new JoystickDefinition() { KeyCode = joystick };
         }
 
         [RelayCommand]
@@ -139,13 +183,47 @@ namespace Desktop.ViewModels.Pages
         [RelayCommand]
         private void MouseUpAction(MouseButtonEventArgs ev)
         {
-            if (ev.ChangedButton != MouseButton.Middle)
+            if (ev.ChangedButton == MouseButton.Middle)
+            {
+                EditorCursor = _defaultCursor;
+                _editorGrid?.ReleaseMouseCapture();
+
+                _panning = false;
+            }
+
+            if (Profile is null || _editorGrid is null)
                 return;
 
-            EditorCursor = Cursors.Arrow;
-            _editorGrid?.ReleaseMouseCapture();
+            if (PendingAdd is not null && ev.ChangedButton == MouseButton.Left)
+            {
+                var small = Math.Min(Profile.Width, Profile.Height);
+                var layout = FindChild<ProfileLayout>(_editorGrid);
 
-            _panning = false;
+                if (layout is null)
+                    return;
+
+                var pointer = ev.GetPosition(layout);
+
+                if (PendingAdd is ButtonDefinition button)
+                {
+                    button.Transform = Helpers.Transform.SquareAtPoint(pointer, small * 0.1 / 4 * 4);
+                    Profile.Buttons.Add(button);
+                }
+
+                if (PendingAdd is TriggerDefinition trigger)
+                {
+                    trigger.Transform = Helpers.Transform.SquareAtPoint(pointer, small * 0.1 / 4 * 4);
+                    Profile.Triggers.Add(trigger);
+                }
+
+                if (PendingAdd is JoystickDefinition joystick)
+                {
+                    joystick.Transform = Helpers.Transform.SquareAtPoint(pointer, small * 0.5 / 4 * 4);
+                    Profile.Joysticks.Add(joystick);
+                }
+
+                PendingAdd = null;
+            }
         }
 
         [RelayCommand]
@@ -188,24 +266,26 @@ namespace Desktop.ViewModels.Pages
             IsLivePreviewOpen = false;
         }
 
-        public void ResetEditorPosition()
+        public void ResetEditor()
         {
-            EditorCursor = Cursors.Arrow;
+            PendingAdd = null;
             Scale = 1;
             OffsetX = 0;
             OffsetY = 0;
+            ResetSidePanels();
         }
 
-        public Task OnNavigatedToAsync() => Task.CompletedTask;
-
-        public async Task OnNavigatedFromAsync()
+        private static T? FindChild<T>(DependencyObject parent) where T : DependencyObject
         {
-            if (Profile is null)
-                return;
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is T match) return match;
 
-            var dbContext = await _store.CreateDbContextAsync();
-            dbContext.Profiles.Update(Profile);
-            await dbContext.SaveChangesAsync();
+                var nested = FindChild<T>(child);
+                if (nested != null) return nested;
+            }
+            return null;
         }
     }
 }
