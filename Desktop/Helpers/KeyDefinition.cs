@@ -17,6 +17,14 @@ namespace Desktop.Helpers
         [ObservableProperty]
         public partial double Height { get; set; }
 
+        public static Transform SquareAtPoint(Point pointer, double dimension) => new()
+        {
+            Width = dimension,
+            Height = dimension,
+            X = Math.Round(pointer.X - dimension / 2),
+            Y = Math.Round(pointer.Y - dimension / 2)
+        };
+
         public TransformSnapshot Snapshot()
         {
             return new()
