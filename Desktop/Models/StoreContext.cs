@@ -27,7 +27,6 @@ namespace Desktop.Models
 
             configurationBuilder.Properties<Xbox360Button>().HaveConversion<Xbox360ButtonToIntConverter>();
             configurationBuilder.Properties<Xbox360Slider>().HaveConversion<Xbox360SliderToIntConverter>();
-            configurationBuilder.Properties<Xbox360Axis>().HaveConversion<Xbox360AxisToIntConverter>();
 
             base.ConfigureConventions(configurationBuilder);
         }
