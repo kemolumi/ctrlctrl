@@ -1,5 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Nefarius.ViGEm.Client.Targets.Xbox360;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Desktop.Helpers.Converters
 {
@@ -8,7 +10,7 @@ namespace Desktop.Helpers.Converters
         public Xbox360ButtonToIntConverter()
             : base(button => button.Id, id => FromId(id)) { }
 
-        private static Xbox360Button FromId(int id) => id switch
+        internal static Xbox360Button FromId(int id) => id switch
         {
             0 => Xbox360Button.Up,
             1 => Xbox360Button.Down,
@@ -27,5 +29,28 @@ namespace Desktop.Helpers.Converters
             14 => Xbox360Button.Y,
             _ => throw new InvalidOperationException()
         };
+    }
+
+    public class Xbox360ButtonToJsonIntConverter : JsonConverter<Xbox360Button>
+    {
+        public override Xbox360Button? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            if (reader.TokenType != JsonTokenType.Number || !reader.TryGetInt32(out var id))
+                throw new JsonException("Expected an integer Xbox360Button id.");
+
+            try
+            {
+                return Xbox360ButtonToIntConverter.FromId(id);
+            }
+            catch (InvalidOperationException ex)
+            {
+                throw new JsonException($"Unknown Xbox360Button id: {id}.", ex);
+            }
+        }
+
+        public override void Write(Utf8JsonWriter writer, Xbox360Button value, JsonSerializerOptions options)
+        {
+            writer.WriteNumberValue(value.Id);
+        }
     }
 }

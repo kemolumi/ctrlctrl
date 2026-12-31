@@ -1,6 +1,8 @@
 ﻿using Desktop.Helpers;
+using Desktop.Helpers.Converters;
 using Nefarius.ViGEm.Client.Targets.Xbox360;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 using System.Windows.Media;
 
 namespace Desktop.Models
@@ -9,6 +11,7 @@ namespace Desktop.Models
     public partial class ButtonDefinition : ObservableObject, IKeyDefinition<Xbox360Button, ButtonProperties>
     {
         [ObservableProperty]
+        [JsonConverter(typeof(Xbox360ButtonToJsonIntConverter))]
         public partial Xbox360Button KeyCode { get; set; }
 
         [ObservableProperty]

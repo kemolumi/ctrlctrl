@@ -11,12 +11,22 @@
     d:DataContext="{d:DesignInstance local:ProfileLayout,
                                      IsDesignTimeCreatable=False}"
     mc:Ignorable="d">
+
+    <i:Interaction.Triggers>
+        <i:EventTrigger EventName="Loaded">
+            <i:InvokeCommandAction Command="{Binding InitializeComponentsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+        </i:EventTrigger>
+        <i:EventTrigger EventName="Unloaded">
+            <i:InvokeCommandAction Command="{Binding TeardownComponentsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+        </i:EventTrigger>
+    </i:Interaction.Triggers>
+
     <UserControl.Resources>
-        <converters:EventArgsWithTransformConverter x:Key="EventArgsWithTransformConverter" />
+        <converters:EventArgsWithObjectConverter x:Key="EventArgsWithObjectConverter" />
         <converters:ColorToBrushConverter x:Key="ColorToBrushConverter" />
 
         <ItemsPanelTemplate x:Key="CanvasPanel">
-            <Canvas />
+            <Canvas ClipToBounds="{Binding ShouldCanvasClip, RelativeSource={RelativeSource AncestorType=UserControl}}" />
         </ItemsPanelTemplate>
 
         <Style x:Key="CanvasItemStyle" TargetType="ContentPresenter">
@@ -31,28 +41,44 @@
                 Background="{Binding Properties.FilledColor, Converter={StaticResource ColorToBrushConverter}}"
                 BorderBrush="{Binding Properties.BorderColor, Converter={StaticResource ColorToBrushConverter}}"
                 BorderThickness="{Binding Properties.BorderThickness}"
-                CornerRadius="{Binding Properties.CornerRadius}"
-                Focusable="True">
+                CornerRadius="{Binding Properties.CornerRadius}">
                 <i:Interaction.Triggers>
                     <i:EventTrigger EventName="MouseDown">
-                        <i:InvokeCommandAction Command="{Binding RequestFocusCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" PassEventArgsToCommand="True" />
-                    </i:EventTrigger>
-                    <i:EventTrigger EventName="GotFocus">
                         <i:InvokeCommandAction
-                            Command="{Binding ShowAdornerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                            EventArgsConverter="{StaticResource EventArgsWithTransformConverter}"
-                            EventArgsConverterParameter="{Binding Transform}"
+                            Command="{Binding RequestAdornerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            EventArgsConverter="{StaticResource EventArgsWithObjectConverter}"
+                            EventArgsConverterParameter="{Binding}"
                             PassEventArgsToCommand="True" />
-                    </i:EventTrigger>
-                    <i:EventTrigger EventName="LostFocus">
-                        <i:InvokeCommandAction Command="{Binding HideAdornerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" PassEventArgsToCommand="True" />
                     </i:EventTrigger>
                 </i:Interaction.Triggers>
             </Border>
         </DataTemplate>
     </UserControl.Resources>
 
-    <Grid>
+    <Grid
+        x:Name="LayoutGrid"
+        Background="Transparent"
+        Focusable="True">
+        <i:Interaction.Triggers>
+            <i:EventTrigger EventName="MouseDown">
+                <i:InvokeCommandAction Command="{Binding LayoutFocusCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" PassEventArgsToCommand="True" />
+            </i:EventTrigger>
+            <i:EventTrigger EventName="MouseUp">
+                <i:InvokeCommandAction Command="{Binding RecordStateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" PassEventArgsToCommand="True" />
+            </i:EventTrigger>
+        </i:Interaction.Triggers>
+        <Grid.InputBindings>
+            <KeyBinding Key="Delete" Command="{Binding DeleteKeyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+            <KeyBinding
+                Key="Z"
+                Command="{Binding UndoKeyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                Modifiers="Ctrl" />
+            <KeyBinding
+                Key="Y"
+                Command="{Binding RedoKeyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                Modifiers="Ctrl" />
+        </Grid.InputBindings>
+
         <ItemsControl
             ItemContainerStyle="{StaticResource CanvasItemStyle}"
             ItemTemplate="{StaticResource CanvasElementTemplate}"

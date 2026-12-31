@@ -47,7 +47,7 @@ namespace Desktop.Helpers
             _topLeft = CreateHandle(Cursors.SizeNWSE, (dx, dy) => OnResize(-dx, -dy));
             _topRight = CreateHandle(Cursors.SizeNESW, (dx, dy) => OnResize(dx, -dy));
             _bottomLeft = CreateHandle(Cursors.SizeNESW, (dx, dy) => OnResize(-dx, dy));
-            _bottomRight = CreateHandle(Cursors.SizeNWSE, (dx, dy) => OnResize(dx, dy));
+            _bottomRight = CreateHandle(Cursors.SizeNWSE, OnResize);
         }
 
         private Thumb CreateHandle(Cursor cursor, Action<double, double> onDrag)
@@ -125,60 +125,46 @@ namespace Desktop.Helpers
 
         private void EditorMouseIgnoreHook(Thumb thumb)
         {
-            thumb.PreviewMouseDown += ForwardMiddle;
-            thumb.PreviewMouseUp += ForwardMiddle;
-            thumb.PreviewMouseWheel += ForwardWheel;
+            thumb.AddHandler(MouseDownEvent, new MouseButtonEventHandler(ForwardMouseButtons), true);
+            thumb.AddHandler(MouseUpEvent, new MouseButtonEventHandler(ForwardMouseButtons), true);
+            thumb.AddHandler(MouseWheelEvent, new MouseWheelEventHandler(ForwardWheel), true);
         }
 
-        private void ForwardMiddle(object sender, MouseButtonEventArgs e)
+        private void ForwardMouseButtons(object sender, MouseButtonEventArgs e)
         {
-            if (e.ChangedButton != MouseButton.Middle) return;
-            e.Handled = true;
+            bool down = e.RoutedEvent == Mouse.MouseDownEvent;
+            var args = new MouseButtonEventArgs(e.MouseDevice, e.Timestamp, e.ChangedButton);
 
-            bool down = e.RoutedEvent == Mouse.PreviewMouseDownEvent;
-
-            if (!RaiseMiddle(e, down ? Mouse.PreviewMouseDownEvent : Mouse.PreviewMouseUpEvent))
-                RaiseMiddle(e, down ? Mouse.MouseDownEvent : Mouse.MouseUpEvent);
-        }
-
-        private bool RaiseMiddle(MouseButtonEventArgs e, RoutedEvent routedEvent)
-        {
-            var args = new MouseButtonEventArgs(e.MouseDevice, e.Timestamp, e.ChangedButton)
-            {
-                RoutedEvent = routedEvent,
-                Source = AdornedElement,
-            };
-            AdornedElement.RaiseEvent(args);
-            return args.Handled;
+            Forward(e, args,
+                down ? Mouse.PreviewMouseDownEvent : Mouse.PreviewMouseUpEvent,
+                down ? Mouse.MouseDownEvent : Mouse.MouseUpEvent);
         }
 
         private void ForwardWheel(object sender, MouseWheelEventArgs e)
         {
-            e.Handled = true;
-
-            if (!RaiseWheel(e, Mouse.PreviewMouseWheelEvent))
-                RaiseWheel(e, Mouse.MouseWheelEvent);
+            var args = new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta);
+            Forward(e, args, Mouse.PreviewMouseWheelEvent, Mouse.MouseWheelEvent);
         }
 
-        private bool RaiseWheel(MouseWheelEventArgs e, RoutedEvent routedEvent)
+        private void Forward(MouseEventArgs original, MouseEventArgs args,
+                             RoutedEvent preview, RoutedEvent bubble)
         {
-            var args = new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta)
-            {
-                RoutedEvent = routedEvent,
-                Source = AdornedElement
-            };
+            original.Handled = true;
 
-            AdornedElement.RaiseEvent(args);
-            return args.Handled;
+            var target = AdornedElement.InputHitTest(original.GetPosition(AdornedElement))
+                         ?? AdornedElement;
+
+            args.RoutedEvent = preview;
+            target.RaiseEvent(args);
+
+            args.RoutedEvent = bubble;
+            target.RaiseEvent(args);
         }
 
         private void OnMoveDragDelta(object sender, DragDeltaEventArgs e)
         {
-            double changeX = _transform.X + e.HorizontalChange;
-            double changeY = _transform.Y + e.VerticalChange;
-
-            _transform.X = Math.Clamp(changeX, 0, Math.Max(0, _parentCanvas.ActualWidth - _transform.Width));
-            _transform.Y = Math.Clamp(changeY, 0, Math.Max(0, _parentCanvas.ActualHeight - _transform.Height));
+            _transform.X = _transform.X + e.HorizontalChange;
+            _transform.Y = _transform.Y + e.VerticalChange;
         }
 
         private void OnResize(double dWidth, double dHeight)
@@ -201,8 +187,6 @@ namespace Desktop.Helpers
 
             double signWidth = desireWidth < 0 ? -1 : 1;
             double signHeight = desireHeight < 0 ? -1 : 1;
-            double maxW = Math.Max(minWidth, (_dirX * signWidth) > 0 ? _parentCanvas.ActualWidth - _anchorX : _anchorX);
-            double maxH = Math.Max(minHeight, (_dirY * signHeight) > 0 ? _parentCanvas.ActualHeight - _anchorY : _anchorY);
 
             double absW, absH;
 
@@ -211,17 +195,16 @@ namespace Desktop.Helpers
                 double scale = Math.Max(Math.Abs(desireWidth) / snapshotWidth, Math.Abs(desireHeight) / snapshotHeight);
 
                 double minScale = Math.Max(minWidth / snapshotWidth, minHeight / snapshotHeight);
-                double maxScale = Math.Min(maxW / snapshotWidth, maxH / snapshotHeight);
 
-                scale = Math.Max(minScale, Math.Min(scale, maxScale));
+                scale = Math.Max(minScale, scale);
 
                 absW = snapshotWidth * scale;
                 absH = snapshotHeight * scale;
             }
             else
             {
-                absW = Math.Max(minWidth, Math.Min(Math.Abs(desireWidth), maxW));
-                absH = Math.Max(minHeight, Math.Min(Math.Abs(desireHeight), maxH));
+                absW = Math.Max(minWidth, Math.Abs(desireWidth));
+                absH = Math.Max(minHeight, Math.Abs(desireHeight));
             }
 
             desireWidth = signWidth * absW;
@@ -232,9 +215,6 @@ namespace Desktop.Helpers
 
             double x = Math.Min(_anchorX, movingX);
             double y = Math.Min(_anchorY, movingY);
-
-            x = Math.Clamp(x, 0, Math.Max(0, _parentCanvas.ActualWidth - absW));
-            y = Math.Clamp(y, 0, Math.Max(0, _parentCanvas.ActualHeight - absH));
 
             if (double.IsNaN(x + y + absW + absH) || double.IsInfinity(x + y + absW + absH)) return;
 
