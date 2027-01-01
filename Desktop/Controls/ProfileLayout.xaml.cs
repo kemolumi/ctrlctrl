@@ -4,7 +4,6 @@ using Desktop.Models;
 using StateManagement;
 using System.Collections.Specialized;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Windows.Controls;
@@ -19,13 +18,19 @@ namespace Desktop.Controls
     [DependencyProperty<bool>("ShouldCanvasClip", DefaultValue = true, IsReadOnly = true)]
     public partial class ProfileLayout : UserControl
     {
+        private Grid? _layoutGrid;
+        private (ItemsControl? Element, string ClipKey) _buttonsLayout;
+        private (ItemsControl? Element, string ClipKey) _triggersLayout;
+        private (ItemsControl? Element, string ClipKey) _joysticksLayout;
         private readonly ConditionalWeakTable<FrameworkElement, ProfileAdorner> _elementAdorner = [];
         private (FrameworkElement Element, object Definition, ProfileAdorner Adorner)? _activeAdorner;
         private UndoService<ProfileDefinition?>? _undoer;
         private byte[] _profileCache = [];
         private bool _ignoreToken = false;
 
-        private Grid? _layoutGrid;
+        private readonly Lock _lifecycleLock = new();
+        private bool _initialized = false;
+
 
         public ProfileLayout()
         {
@@ -34,7 +39,6 @@ namespace Desktop.Controls
 
         partial void OnIsEditableChanged(bool newValue)
         {
-            Debug.WriteLine($"S{newValue}");
             ShouldCanvasClip = !newValue;
 
             if (newValue)
@@ -56,7 +60,6 @@ namespace Desktop.Controls
                 return;
 
             _profileCache = request;
-
             _undoer?.RecordState();
         }
 
@@ -64,13 +67,22 @@ namespace Desktop.Controls
         private void RecordState(object? _1, NotifyCollectionChangedEventArgs _2) => RecordState();
         private void RecordState(object? _1, MouseButtonEventArgs _2) => RecordState();
 
+        partial void OnProfileChanged() => InitializeComponents();
+
         [RelayCommand]
         private void InitializeComponents()
         {
-            if (!IsEditable)
-                return;
+            lock (_lifecycleLock)
+            {
+                if (!IsEditable || Profile is null || _initialized)
+                    return;
 
-            _undoer = new(
+                _layoutGrid = (Grid?)FindName("LayoutGrid");
+                _buttonsLayout = ((ItemsControl?)FindName("ButtonsLayout"), "Ctrlctrl.Button");
+                _triggersLayout = ((ItemsControl?)FindName("TriggersLayout"), "Ctrlctrl.Trigger");
+                _joysticksLayout = ((ItemsControl?)FindName("JoysticksLayout"), "Ctrlctrl.Joystick");
+
+                _undoer = new(
                 (out state) =>
                 {
                     if (_profileCache.Length == 0)
@@ -80,7 +92,7 @@ namespace Desktop.Controls
                 },
                 state =>
                 {
-                    if (Profile is null || state is null)
+                    if (state is null)
                         return;
 
                     var source = JsonSerializer.Deserialize<ProfileDefinition>(JsonSerializer.SerializeToUtf8Bytes(state));
@@ -89,20 +101,31 @@ namespace Desktop.Controls
 
                     DeepCopier.CopyInto(source, Profile);
                 }
-            );
-            Profile?.PropertyChanged += RecordState;
-            Profile?.Buttons.CollectionChanged += RecordState;
-            Profile?.Triggers.CollectionChanged += RecordState;
-            Profile?.Joysticks.CollectionChanged += RecordState;
+                );
+                Profile.PropertyChanged += RecordState;
+                Profile.Buttons.CollectionChanged += RecordState;
+                Profile.Triggers.CollectionChanged += RecordState;
+                Profile.Joysticks.CollectionChanged += RecordState;
+
+                _initialized = true;
+            }
         }
 
         [RelayCommand]
         private void TeardownComponents()
         {
-            Profile?.PropertyChanged -= RecordState;
-            Profile?.Buttons.CollectionChanged -= RecordState;
-            Profile?.Triggers.CollectionChanged -= RecordState;
-            Profile?.Joysticks.CollectionChanged -= RecordState;
+            lock (_lifecycleLock)
+            {
+                if (!_initialized)
+                    return;
+
+                Profile?.PropertyChanged -= RecordState;
+                Profile?.Buttons.CollectionChanged -= RecordState;
+                Profile?.Triggers.CollectionChanged -= RecordState;
+                Profile?.Joysticks.CollectionChanged -= RecordState;
+
+                _initialized = false;
+            }
         }
 
         [RelayCommand]
@@ -119,7 +142,6 @@ namespace Desktop.Controls
             if (ev.Source is not Decorator source)
                 return;
 
-            _layoutGrid ??= GetGridParent(source);
             var layoutAdornerLayer = AdornerLayer.GetAdornerLayer(_layoutGrid);
 
             if (_activeAdorner is not null)
@@ -191,6 +213,85 @@ namespace Desktop.Controls
         }
 
         [RelayCommand]
+        private void CopyKey()
+        {
+            if (_activeAdorner is null)
+                return;
+
+            if (_activeAdorner.Value.Definition is ButtonDefinition button)
+                Clipboard.SetDataAsJson(_buttonsLayout.ClipKey, button);
+            if (_activeAdorner.Value.Definition is TriggerDefinition trigger)
+                Clipboard.SetDataAsJson(_triggersLayout.ClipKey, trigger);
+            if (_activeAdorner.Value.Definition is JoystickDefinition joystick)
+                Clipboard.SetDataAsJson(_joysticksLayout.ClipKey, joystick);
+        }
+
+        [RelayCommand]
+        private void CutKey()
+        {
+            if (_activeAdorner is null)
+                return;
+
+            if (_activeAdorner.Value.Definition is ButtonDefinition button)
+                Clipboard.SetDataAsJson(_buttonsLayout.ClipKey, button);
+            if (_activeAdorner.Value.Definition is TriggerDefinition trigger)
+                Clipboard.SetDataAsJson(_triggersLayout.ClipKey, trigger);
+            if (_activeAdorner.Value.Definition is JoystickDefinition joystick)
+                Clipboard.SetDataAsJson(_joysticksLayout.ClipKey, joystick);
+
+            DeleteKey();
+        }
+
+        [RelayCommand]
+        private void PasteKey()
+        {
+            if (Profile is null)
+                return;
+
+            DependencyObject? element = null;
+            object? definition = null;
+
+            if (Clipboard.TryGetData(_buttonsLayout.ClipKey, out ButtonDefinition? button))
+            {
+                Profile.Buttons.Add(button);
+                _buttonsLayout.Element?.UpdateLayout();
+                definition = button;
+                element = _buttonsLayout.Element?.ItemContainerGenerator.ContainerFromIndex(Profile.Buttons.Count - 1);
+            }
+
+            if (Clipboard.TryGetData(_triggersLayout.ClipKey, out TriggerDefinition? trigger))
+            {
+                Profile.Triggers.Add(trigger);
+                _triggersLayout.Element?.UpdateLayout();
+                definition = trigger;
+                element = _triggersLayout.Element?.ItemContainerGenerator.ContainerFromIndex(Profile.Triggers.Count - 1);
+            }
+
+            if (Clipboard.TryGetData(_joysticksLayout.ClipKey, out JoystickDefinition? joystick))
+            {
+                Profile.Joysticks.Add(joystick);
+                _joysticksLayout.Element?.UpdateLayout();
+                definition = joystick;
+                element = _joysticksLayout.Element?.ItemContainerGenerator.ContainerFromIndex(Profile.Joysticks.Count - 1);
+            }
+
+            if (element is null || definition is null)
+                return;
+
+            // Get the actual underlying Border.
+            element = VisualTreeHelper.GetChild(element, 0);
+
+            // Place the adorner oon the newly created element.
+            MouseButtonEventArgs mouseDownEvent = new(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+            {
+                RoutedEvent = MouseDownEvent,
+                Source = element
+            };
+
+            RequestAdorner((mouseDownEvent, definition));
+        }
+
+        [RelayCommand]
         private void LayoutFocus(MouseButtonEventArgs? ev)
         {
             if (!IsEditable)
@@ -201,19 +302,10 @@ namespace Desktop.Controls
 
             source.Focus();
 
-            _layoutGrid ??= GetGridParent(source);
             var layoutAdornerLayer = AdornerLayer.GetAdornerLayer(_layoutGrid);
 
             if (_activeAdorner is not null)
                 layoutAdornerLayer.Remove(_activeAdorner.Value.Adorner);
-        }
-
-        private static Grid GetGridParent(DependencyObject element)
-        {
-            while (element is not Grid || (string)element.GetValue(NameProperty) != "LayoutGrid")
-                element = VisualTreeHelper.GetParent(element);
-
-            return (Grid)element;
         }
     }
 }

@@ -70,6 +70,18 @@
         <Grid.InputBindings>
             <KeyBinding Key="Delete" Command="{Binding DeleteKeyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
             <KeyBinding
+                Key="C"
+                Command="{Binding CopyKeyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                Modifiers="Ctrl" />
+            <KeyBinding
+                Key="X"
+                Command="{Binding CutKeyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                Modifiers="Ctrl" />
+            <KeyBinding
+                Key="V"
+                Command="{Binding PasteKeyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                Modifiers="Ctrl" />
+            <KeyBinding
                 Key="Z"
                 Command="{Binding UndoKeyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                 Modifiers="Ctrl" />
@@ -80,16 +92,19 @@
         </Grid.InputBindings>
 
         <ItemsControl
+            x:Name="ButtonsLayout"
             ItemContainerStyle="{StaticResource CanvasItemStyle}"
             ItemTemplate="{StaticResource CanvasElementTemplate}"
             ItemsPanel="{StaticResource CanvasPanel}"
             ItemsSource="{Binding Profile.Buttons, RelativeSource={RelativeSource AncestorType=UserControl}}" />
         <ItemsControl
+            x:Name="TriggersLayout"
             ItemContainerStyle="{StaticResource CanvasItemStyle}"
             ItemTemplate="{StaticResource CanvasElementTemplate}"
             ItemsPanel="{StaticResource CanvasPanel}"
             ItemsSource="{Binding Profile.Triggers, RelativeSource={RelativeSource AncestorType=UserControl}}" />
         <ItemsControl
+            x:Name="JoysticksLayout"
             ItemContainerStyle="{StaticResource CanvasItemStyle}"
             ItemTemplate="{StaticResource CanvasElementTemplate}"
             ItemsPanel="{StaticResource CanvasPanel}"
