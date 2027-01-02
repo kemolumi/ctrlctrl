@@ -147,7 +147,7 @@ namespace Desktop.Controls
             var layoutAdornerLayer = AdornerLayer.GetAdornerLayer(_layoutGrid);
 
             if (ActiveAdorner is not null)
-                layoutAdornerLayer.Remove((Adorner)ActiveAdorner.Value.Adorner);
+                layoutAdornerLayer.Remove(ActiveAdorner.Value.Adorner);
 
             if (_elementAdorner.TryGetValue(source, out var adorner))
             {
@@ -298,7 +298,10 @@ namespace Desktop.Controls
             var layoutAdornerLayer = AdornerLayer.GetAdornerLayer(_layoutGrid);
 
             if (ActiveAdorner is not null)
-                layoutAdornerLayer.Remove((Adorner)ActiveAdorner.Value.Adorner);
+            {
+                layoutAdornerLayer.Remove(ActiveAdorner.Value.Adorner);
+                ActiveAdorner = null;
+            }
         }
     }
 
