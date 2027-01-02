@@ -26,6 +26,9 @@ namespace Desktop.ViewModels.Pages
         public partial double OffsetY { get; set; } = 0;
 
         [ObservableProperty]
+        public partial AdornerDetails? ActiveAdorner { get; set; }
+
+        [ObservableProperty]
         public partial bool IsRenameOpen { get; set; } = false;
 
         [ObservableProperty]

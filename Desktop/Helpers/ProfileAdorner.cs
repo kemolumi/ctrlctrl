@@ -6,7 +6,7 @@ using System.Windows.Media;
 
 namespace Desktop.Helpers
 {
-    class ProfileAdorner : Adorner
+    public class ProfileAdorner : Adorner
     {
         private static readonly double thumbSize = 8;
         private static readonly double thumbCenter = thumbSize / 2.0;

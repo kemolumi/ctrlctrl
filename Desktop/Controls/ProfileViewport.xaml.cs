@@ -6,6 +6,7 @@ namespace Desktop.Controls
 {
     [DependencyProperty<ProfileDefinition>("Profile")]
     [DependencyProperty<bool>("IsEditable", DefaultValue = false)]
+    [DependencyProperty<AdornerDetails?>("ActiveAdorner")]
 
     [DependencyProperty<double>("BorderThickness", DefaultValue = 2)]
     [DependencyProperty<double>("CornerRadius", DefaultValue = 12)]

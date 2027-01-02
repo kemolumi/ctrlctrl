@@ -51,7 +51,10 @@
             </i:EventTrigger>
         </i:Interaction.Triggers>
 
-        <controls:ProfileViewport IsEditable="True" Profile="{Binding Profile}">
+        <controls:ProfileViewport
+            ActiveAdorner="{Binding ActiveAdorner, Mode=TwoWay}"
+            IsEditable="True"
+            Profile="{Binding Profile}">
             <controls:ProfileViewport.RenderTransform>
                 <TransformGroup>
                     <ScaleTransform ScaleX="{Binding Scale}" ScaleY="{Binding Scale}" />

@@ -30,7 +30,10 @@
             BorderThickness="{Binding InternalBorderThickness, RelativeSource={RelativeSource AncestorType=UserControl}}"
             CornerRadius="{Binding InternalCornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}">
 
-            <local:ProfileLayout IsEditable="{Binding IsEditable, RelativeSource={RelativeSource AncestorType=UserControl}}" Profile="{Binding Profile, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+            <local:ProfileLayout
+                ActiveAdorner="{Binding ActiveAdorner, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                IsEditable="{Binding IsEditable, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                Profile="{Binding Profile, RelativeSource={RelativeSource AncestorType=UserControl}}" />
 
             <Border.Triggers>
                 <EventTrigger RoutedEvent="Binding.TargetUpdated">

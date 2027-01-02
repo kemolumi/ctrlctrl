@@ -13,8 +13,11 @@ using System.Windows.Media;
 
 namespace Desktop.Controls
 {
+    public record struct AdornerDetails(FrameworkElement Element, object Definition, ProfileAdorner Adorner);
+
     [DependencyProperty<ProfileDefinition>("Profile")]
     [DependencyProperty<bool>("IsEditable", DefaultValue = false)]
+    [DependencyProperty<AdornerDetails?>("ActiveAdorner")]
     [DependencyProperty<bool>("ShouldCanvasClip", DefaultValue = true, IsReadOnly = true)]
     public partial class ProfileLayout : UserControl
     {
@@ -23,7 +26,6 @@ namespace Desktop.Controls
         private (ItemsControl? Element, string ClipKey) _triggersLayout;
         private (ItemsControl? Element, string ClipKey) _joysticksLayout;
         private readonly ConditionalWeakTable<FrameworkElement, ProfileAdorner> _elementAdorner = [];
-        private (FrameworkElement Element, object Definition, ProfileAdorner Adorner)? _activeAdorner;
         private UndoService<ProfileDefinition?>? _undoer;
         private byte[] _profileCache = [];
         private bool _ignoreToken = false;
@@ -144,12 +146,12 @@ namespace Desktop.Controls
 
             var layoutAdornerLayer = AdornerLayer.GetAdornerLayer(_layoutGrid);
 
-            if (_activeAdorner is not null)
-                layoutAdornerLayer.Remove(_activeAdorner.Value.Adorner);
+            if (ActiveAdorner is not null)
+                layoutAdornerLayer.Remove((Adorner)ActiveAdorner.Value.Adorner);
 
             if (_elementAdorner.TryGetValue(source, out var adorner))
             {
-                _activeAdorner = (source, args.Definition, adorner);
+                ActiveAdorner = new(source, args.Definition, adorner);
                 layoutAdornerLayer.Add(adorner);
             }
             else
@@ -165,7 +167,7 @@ namespace Desktop.Controls
                 if (newAdorner is null)
                     return;
 
-                _activeAdorner = (source, args.Definition, newAdorner);
+                ActiveAdorner = new(source, args.Definition, newAdorner);
                 _elementAdorner.AddOrUpdate(source, newAdorner);
                 layoutAdornerLayer.Add(newAdorner);
             }
@@ -179,17 +181,17 @@ namespace Desktop.Controls
             if (!IsEditable)
                 return;
 
-            if (_activeAdorner is null)
+            if (ActiveAdorner is null)
                 return;
 
-            if (_activeAdorner.Value.Definition is ButtonDefinition button)
+            if (ActiveAdorner.Value.Definition is ButtonDefinition button)
                 Profile?.Buttons.Remove(button);
-            if (_activeAdorner.Value.Definition is TriggerDefinition trigger)
+            if (ActiveAdorner.Value.Definition is TriggerDefinition trigger)
                 Profile?.Triggers.Remove(trigger);
-            if (_activeAdorner.Value.Definition is JoystickDefinition joystick)
+            if (ActiveAdorner.Value.Definition is JoystickDefinition joystick)
                 Profile?.Joysticks.Remove(joystick);
 
-            _activeAdorner = null;
+            ActiveAdorner = null;
         }
 
         [RelayCommand]
@@ -215,30 +217,21 @@ namespace Desktop.Controls
         [RelayCommand]
         private void CopyKey()
         {
-            if (_activeAdorner is null)
+            if (ActiveAdorner is null)
                 return;
 
-            if (_activeAdorner.Value.Definition is ButtonDefinition button)
+            if (ActiveAdorner.Value.Definition is ButtonDefinition button)
                 Clipboard.SetDataAsJson(_buttonsLayout.ClipKey, button);
-            if (_activeAdorner.Value.Definition is TriggerDefinition trigger)
+            if (ActiveAdorner.Value.Definition is TriggerDefinition trigger)
                 Clipboard.SetDataAsJson(_triggersLayout.ClipKey, trigger);
-            if (_activeAdorner.Value.Definition is JoystickDefinition joystick)
+            if (ActiveAdorner.Value.Definition is JoystickDefinition joystick)
                 Clipboard.SetDataAsJson(_joysticksLayout.ClipKey, joystick);
         }
 
         [RelayCommand]
         private void CutKey()
         {
-            if (_activeAdorner is null)
-                return;
-
-            if (_activeAdorner.Value.Definition is ButtonDefinition button)
-                Clipboard.SetDataAsJson(_buttonsLayout.ClipKey, button);
-            if (_activeAdorner.Value.Definition is TriggerDefinition trigger)
-                Clipboard.SetDataAsJson(_triggersLayout.ClipKey, trigger);
-            if (_activeAdorner.Value.Definition is JoystickDefinition joystick)
-                Clipboard.SetDataAsJson(_joysticksLayout.ClipKey, joystick);
-
+            CopyKey();
             DeleteKey();
         }
 
@@ -304,8 +297,10 @@ namespace Desktop.Controls
 
             var layoutAdornerLayer = AdornerLayer.GetAdornerLayer(_layoutGrid);
 
-            if (_activeAdorner is not null)
-                layoutAdornerLayer.Remove(_activeAdorner.Value.Adorner);
+            if (ActiveAdorner is not null)
+                layoutAdornerLayer.Remove((Adorner)ActiveAdorner.Value.Adorner);
         }
     }
+
+    
 }
