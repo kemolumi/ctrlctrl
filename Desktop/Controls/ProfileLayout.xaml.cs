@@ -290,6 +290,9 @@ namespace Desktop.Controls
             if (!IsEditable)
                 return;
 
+            if (ev?.ChangedButton == MouseButton.Middle)
+                return;
+
             if (ev?.Source is not FrameworkElement source)
                 return;
 
