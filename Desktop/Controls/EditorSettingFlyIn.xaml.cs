@@ -10,10 +10,10 @@ namespace Desktop.Controls
 
     [DependencyProperty<bool>("IsOpen", DefaultValue = false)]
     [DependencyProperty<double>("CornerRadius", DefaultValue = 4)]
+    [DependencyProperty<Dock>("From", DefaultValue = Dock.Left)]
     [DependencyProperty<double>("ExtraX", DefaultValue = 0)]
 
     [DependencyProperty<double>("X", IsReadOnly = true)]
-    [DependencyProperty<double>("Y", IsReadOnly = true)]
     public partial class EditorSettingFlyIn : UserControl
     {
         public EditorSettingFlyIn()
@@ -24,7 +24,7 @@ namespace Desktop.Controls
         [RelayCommand]
         private void LoadX() => OnIsOpenChanged();
 
-        partial void OnIsOpenChanged() => X = IsOpen ? 0 : -ActualWidth - ExtraX;
+        partial void OnIsOpenChanged() => X = IsOpen ? 0 : (-ActualWidth - ExtraX) * (From == Dock.Left ? 1 : -1);
 
         partial void OnBodyChanged(object? oldValue, object? newValue)
         {
