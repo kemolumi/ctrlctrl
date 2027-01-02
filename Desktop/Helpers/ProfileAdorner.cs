@@ -163,8 +163,8 @@ namespace Desktop.Helpers
 
         private void OnMoveDragDelta(object sender, DragDeltaEventArgs e)
         {
-            _transform.X = _transform.X + e.HorizontalChange;
-            _transform.Y = _transform.Y + e.VerticalChange;
+            _transform.X = Math.Round(_transform.X + e.HorizontalChange);
+            _transform.Y = Math.Round(_transform.Y + e.VerticalChange);
         }
 
         private void OnResize(double dWidth, double dHeight)
@@ -218,10 +218,10 @@ namespace Desktop.Helpers
 
             if (double.IsNaN(x + y + absW + absH) || double.IsInfinity(x + y + absW + absH)) return;
 
-            _transform.X = x;
-            _transform.Y = y;
-            _transform.Width = absW;
-            _transform.Height = absH;
+            _transform.X = Math.Round(x);
+            _transform.Y = Math.Round(y);
+            _transform.Width = Math.Round(absW);
+            _transform.Height = Math.Round(absH);
         }
 
         protected override void OnRender(DrawingContext drawingContext)
