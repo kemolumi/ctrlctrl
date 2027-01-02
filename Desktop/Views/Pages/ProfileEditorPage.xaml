@@ -249,105 +249,182 @@
                 </controls:EditorSettingFlyIn>
             </Grid>
 
-            <ui:CardControl
-                Margin="16,16"
-                Padding="8"
-                HorizontalAlignment="Center"
-                CornerRadius="8"
-                DockPanel.Dock="Bottom">
-                <ui:CardControl.Header>
-                    <StackPanel Orientation="Horizontal">
-                        <StackPanel.Resources>
-                            <Style BasedOn="{StaticResource {x:Type ui:DropDownButton}}" TargetType="ui:DropDownButton">
-                                <Setter Property="Appearance" Value="Transparent" />
-                                <Setter Property="BorderBrush" Value="Transparent" />
-                            </Style>
+            <Grid DockPanel.Dock="Bottom">
+                <ui:CardControl
+                    Margin="16,16"
+                    Padding="8"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Bottom"
+                    CornerRadius="8">
+                    <ui:CardControl.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <StackPanel.Resources>
+                                <Style BasedOn="{StaticResource {x:Type ui:DropDownButton}}" TargetType="ui:DropDownButton">
+                                    <Setter Property="Appearance" Value="Transparent" />
+                                    <Setter Property="BorderBrush" Value="Transparent" />
+                                </Style>
 
-                            <converters:XboxSymbolToIconConverter x:Key="XboxSymbolToIconConverter" />
+                                <converters:XboxSymbolToIconConverter x:Key="XboxSymbolToIconConverter" />
 
-                            <Style
-                                x:Key="InputStyle"
-                                BasedOn="{StaticResource {x:Type MenuItem}}"
-                                TargetType="MenuItem">
-                                <Setter Property="Header" Value="{Binding Name}" />
-                                <Setter Property="Icon" Value="{Binding Symbol, Converter={StaticResource XboxSymbolToIconConverter}}" />
-                                <Setter Property="Command" Value="{Binding DataContext.AddKeyActionCommand, RelativeSource={RelativeSource AncestorType=Page}}" />
-                                <Setter Property="CommandParameter" Value="{Binding KeyCode}" />
-                            </Style>
+                                <Style
+                                    x:Key="InputStyle"
+                                    BasedOn="{StaticResource {x:Type MenuItem}}"
+                                    TargetType="MenuItem">
+                                    <Setter Property="Header" Value="{Binding Name}" />
+                                    <Setter Property="Icon" Value="{Binding Symbol, Converter={StaticResource XboxSymbolToIconConverter}}" />
+                                    <Setter Property="Command" Value="{Binding DataContext.AddKeyActionCommand, RelativeSource={RelativeSource AncestorType=Page}}" />
+                                    <Setter Property="CommandParameter" Value="{Binding KeyCode}" />
+                                </Style>
 
-                            <Style x:Key="SeparatorStyle" TargetType="MenuItem">
-                                <Setter Property="Focusable" Value="False" />
-                                <Setter Property="IsHitTestVisible" Value="False" />
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="MenuItem">
-                                            <Separator Margin="4,2" />
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
+                                <Style x:Key="SeparatorStyle" TargetType="MenuItem">
+                                    <Setter Property="Focusable" Value="False" />
+                                    <Setter Property="IsHitTestVisible" Value="False" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="MenuItem">
+                                                <Separator Margin="4,2" />
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
 
-                            <helpers:InputStyleSelector
-                                x:Key="InputStyleSelector"
-                                InputStyle="{StaticResource InputStyle}"
-                                SeparatorStyle="{StaticResource SeparatorStyle}" />
+                                <helpers:InputStyleSelector
+                                    x:Key="InputStyleSelector"
+                                    InputStyle="{StaticResource InputStyle}"
+                                    SeparatorStyle="{StaticResource SeparatorStyle}" />
 
-                            <Style
-                                x:Key="InputMenuStyle"
-                                BasedOn="{StaticResource {x:Type ContextMenu}}"
-                                TargetType="ContextMenu">
-                                <Setter Property="Placement" Value="Top" />
-                                <Setter Property="ItemContainerStyleSelector" Value="{StaticResource InputStyleSelector}" />
-                            </Style>
-                        </StackPanel.Resources>
+                                <Style
+                                    x:Key="InputMenuStyle"
+                                    BasedOn="{StaticResource {x:Type ContextMenu}}"
+                                    TargetType="ContextMenu">
+                                    <Setter Property="Placement" Value="Top" />
+                                    <Setter Property="ItemContainerStyleSelector" Value="{StaticResource InputStyleSelector}" />
+                                </Style>
+                            </StackPanel.Resources>
 
-                        <ui:DropDownButton Icon="{res:XboxIconMarkup Symbol=XboxButtonA, FontSize=38}" ToolTip="Buttons">
-                            <ui:DropDownButton.Flyout>
-                                <ContextMenu
-                                    ItemsSource="{x:Static helpers:XboxInputsCategories.Buttons}"
-                                    Placement="Top"
-                                    Style="{StaticResource InputMenuStyle}" />
-                            </ui:DropDownButton.Flyout>
-                        </ui:DropDownButton>
+                            <ui:DropDownButton Icon="{res:XboxIconMarkup Symbol=XboxButtonA, FontSize=38}" ToolTip="Buttons">
+                                <ui:DropDownButton.Flyout>
+                                    <ContextMenu
+                                        ItemsSource="{x:Static helpers:XboxInputsCategories.Buttons}"
+                                        Placement="Top"
+                                        Style="{StaticResource InputMenuStyle}" />
+                                </ui:DropDownButton.Flyout>
+                            </ui:DropDownButton>
 
-                        <ui:DropDownButton
-                            Margin="4,0"
-                            Icon="{res:XboxIconMarkup Symbol=XboxLt,
-                                                      FontSize=38}"
-                            ToolTip="Triggers">
-                            <ui:DropDownButton.Flyout>
-                                <ContextMenu
-                                    ItemsSource="{x:Static helpers:XboxInputsCategories.Triggers}"
-                                    Placement="Top"
-                                    Style="{StaticResource InputMenuStyle}" />
-                            </ui:DropDownButton.Flyout>
-                        </ui:DropDownButton>
+                            <ui:DropDownButton
+                                Margin="4,0"
+                                Icon="{res:XboxIconMarkup Symbol=XboxLt,
+                                                          FontSize=38}"
+                                ToolTip="Triggers">
+                                <ui:DropDownButton.Flyout>
+                                    <ContextMenu
+                                        ItemsSource="{x:Static helpers:XboxInputsCategories.Triggers}"
+                                        Placement="Top"
+                                        Style="{StaticResource InputMenuStyle}" />
+                                </ui:DropDownButton.Flyout>
+                            </ui:DropDownButton>
 
-                        <ui:DropDownButton
-                            Margin="4,0"
-                            Icon="{res:XboxIconMarkup Symbol=XboxDpadUpOutline,
-                                                      FontSize=38}"
-                            ToolTip="D-Pad">
-                            <ui:DropDownButton.Flyout>
-                                <ContextMenu
-                                    ItemsSource="{x:Static helpers:XboxInputsCategories.DPads}"
-                                    Placement="Top"
-                                    Style="{StaticResource InputMenuStyle}" />
-                            </ui:DropDownButton.Flyout>
-                        </ui:DropDownButton>
+                            <ui:DropDownButton
+                                Margin="4,0"
+                                Icon="{res:XboxIconMarkup Symbol=XboxDpadUpOutline,
+                                                          FontSize=38}"
+                                ToolTip="D-Pad">
+                                <ui:DropDownButton.Flyout>
+                                    <ContextMenu
+                                        ItemsSource="{x:Static helpers:XboxInputsCategories.DPads}"
+                                        Placement="Top"
+                                        Style="{StaticResource InputMenuStyle}" />
+                                </ui:DropDownButton.Flyout>
+                            </ui:DropDownButton>
 
-                        <ui:DropDownButton Icon="{res:XboxIconMarkup Symbol=XboxStickL, FontSize=38}" ToolTip="Joysticks">
-                            <ui:DropDownButton.Flyout>
-                                <ContextMenu
-                                    ItemsSource="{x:Static helpers:XboxInputsCategories.Joysticks}"
-                                    Placement="Top"
-                                    Style="{StaticResource InputMenuStyle}" />
-                            </ui:DropDownButton.Flyout>
-                        </ui:DropDownButton>
+                            <ui:DropDownButton Icon="{res:XboxIconMarkup Symbol=XboxStickL, FontSize=38}" ToolTip="Joysticks">
+                                <ui:DropDownButton.Flyout>
+                                    <ContextMenu
+                                        ItemsSource="{x:Static helpers:XboxInputsCategories.Joysticks}"
+                                        Placement="Top"
+                                        Style="{StaticResource InputMenuStyle}" />
+                                </ui:DropDownButton.Flyout>
+                            </ui:DropDownButton>
+                        </StackPanel>
+                    </ui:CardControl.Header>
+
+                </ui:CardControl>
+
+                <controls:EditorSettingFlyIn
+                    Margin="16,16"
+                    HorizontalAlignment="Right"
+                    CornerRadius="8"
+                    IsOpen="{Binding IsPropertiesOpen}"
+                    From="Right">
+                    <StackPanel Orientation="Vertical">
+                        <Grid Width="360">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="64" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="64" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock
+                                Grid.Column="0"
+                                Margin="0,0,8,0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center">
+                                Width:
+                            </TextBlock>
+                            <ui:NumberBox
+                                Grid.Column="1"
+                                ClearButtonEnabled="False"
+                                Value="{Binding ActiveAdorner.Definition.Transform.Width, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock
+                                Grid.Column="2"
+                                Margin="0,0,8,0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center">
+                                Height:
+                            </TextBlock>
+                            <ui:NumberBox
+                                Grid.Column="3"
+                                ClearButtonEnabled="False"
+                                Value="{Binding ActiveAdorner.Definition.Transform.Height, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <TextBlock
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                Margin="0,0,8,0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center">
+                                X:
+                            </TextBlock>
+                            <ui:NumberBox
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                ClearButtonEnabled="False"
+                                Value="{Binding ActiveAdorner.Definition.Transform.X, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock
+                                Grid.Row="1"
+                                Grid.Column="2"
+                                Margin="0,0,8,0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center">
+                                Y:
+                            </TextBlock>
+                            <ui:NumberBox
+                                Grid.Row="1"
+                                Grid.Column="3"
+                                ClearButtonEnabled="False"
+                                Value="{Binding ActiveAdorner.Definition.Transform.Y, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <controls:ColorPicker SelectedColor="{Binding ActiveAdorner.Definition.Properties.FilledColor, Mode=TwoWay}" />
                     </StackPanel>
-                </ui:CardControl.Header>
+                </controls:EditorSettingFlyIn>
 
-            </ui:CardControl>
+            </Grid>
         </DockPanel>
 
     </Grid>
